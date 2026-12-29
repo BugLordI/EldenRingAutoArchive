@@ -1,6 +1,8 @@
 .vs
 bin
 obj
+*.msi
+*.exe
 /AutoArchive/data.db
 /AutoArchive/AutoArchivePlus/NuGet.Config
 /AutoArchive/AutoArchivePlus/*.db-shm
