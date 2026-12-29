@@ -45,6 +45,7 @@ export interface Library {
 export interface SteamEntry { id: string; name: string }
 export interface SaveChoice { folder: string; patterns: string[] | null }
 export interface SteamDetails { name: string; exe: string; locations: SaveChoice[]; cover: string; hero: string }
+export type ExeDetails = Pick<Game, 'exe'|'name'|'steamId'|'cover'|'hero'>
 export interface Job {
   gameId: number
   name: string
@@ -78,6 +79,7 @@ type Commands = {
   openFolder: [{ gameId: number; backupId?: number; kind: 'save'|'path'|'backup' }, void]
   steam: [undefined, SteamEntry[]]
   resolveSteam: [{ steamId: string }, SteamDetails]
+  resolveExe: [{ exe: string }, ExeDetails]
   window: [{ action: 'min'|'max'|'close'|'drag' }, void]
 }
 type Response = { type: 'response'; id: number; result: unknown; error?: string }

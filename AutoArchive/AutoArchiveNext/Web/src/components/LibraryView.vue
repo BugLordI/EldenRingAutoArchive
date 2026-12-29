@@ -106,8 +106,8 @@ onBeforeUnmount(() => { shelf.scroll = shelves.value!.scrollTop })
                     :aria-label="item.name + (item.running ? '，运行中' : '，未运行') + (item.id === game.id ? '，已选中，进入回放' : '')"
                     @click="choose(item)" @keydown="move($event,index)">
               <span class="artwork">
-                <GameImage v-slot="{ fallback }" :file="item.cover" class="portrait" loading="lazy">
-                  <span v-if="fallback && !shelf.compact" class="cover-name"><b>{{ item.name }}</b></span>
+                <GameImage v-slot="{ fallback, programIcon }" :file="item.cover" class="portrait" loading="lazy">
+                  <span v-if="(fallback || programIcon) && !shelf.compact" class="cover-name"><b>{{ item.name }}</b></span>
                 </GameImage>
                 <span v-if="item.running" class="playing"><i class="lamp"></i>运行中</span>
               </span>

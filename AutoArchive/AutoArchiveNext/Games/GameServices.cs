@@ -11,13 +11,16 @@ public sealed partial class GameServices(string imagesRoot)
     private LudusaviManifest manifest = new(CacheFolder);
     private SteamAppInfo[] installed = [];
 
-    public SteamEntry[] Installed()
-    {
-        installed = Steam.GetInstalledApps()
+    private static SteamAppInfo[] ReadInstalledApps() =>
+        Steam.GetInstalledApps()
             .Where(app => uint.TryParse(app.Appid, out _) && Directory.Exists(app.Installdir))
             .DistinctBy(app => app.Appid)
             .OrderBy(app => app.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
+
+    public SteamEntry[] Installed()
+    {
+        installed = ReadInstalledApps();
         return installed.Select(app => new SteamEntry(app.Appid, app.Name)).ToArray();
     }
 
@@ -36,7 +39,7 @@ public sealed partial class GameServices(string imagesRoot)
             if (saves.Length == 0)
                 saves = cached.Saves.Select(save => new SaveChoice(save.Folder, save.Patterns)).ToArray();
         }
-        var (cover, hero) = SteamArtwork(app.Appid);
+        var (cover, hero) = SteamArtwork(Steam.steamPath, app.Appid);
         return new SteamDetails(app.Name, exe, saves, cover, hero);
     }
 

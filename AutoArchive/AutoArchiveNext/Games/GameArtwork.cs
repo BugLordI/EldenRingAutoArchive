@@ -2,7 +2,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using SteamTool;
 
 namespace AutoArchiveNext.Games;
 
@@ -17,9 +16,9 @@ public sealed partial class GameServices
         return SavePicture(picture, $"{Guid.NewGuid():N}.jpg");
     }
 
-    private (string Cover, string Hero) SteamArtwork(string appId)
+    private (string Cover, string Hero) SteamArtwork(string steamPath, string appId)
     {
-        string cache = Path.Combine(Steam.steamPath, "appcache", "librarycache");
+        string cache = Path.Combine(steamPath, "appcache", "librarycache");
         if (!Directory.Exists(cache))
             return ("", "");
 
@@ -35,7 +34,7 @@ public sealed partial class GameServices
                 .Select(ReadPicture).OfType<Picture>().OrderByDescending(p => p.Width).ToArray();
             var cover = pictures.FirstOrDefault(p => p.Height > p.Width);
             var hero = pictures.FirstOrDefault(p => p.Width >= 1.5 * p.Height);
-            return (SteamPicture(cover, $"steam-{appId}-cover.jpg"), SteamPicture(hero, $"steam-{appId}-hero.jpg"));
+            return (CachePicture(cover, $"steam-{appId}-cover.jpg"), CachePicture(hero, $"steam-{appId}-hero.jpg"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -43,7 +42,7 @@ public sealed partial class GameServices
         }
     }
 
-    private string SteamPicture(Picture? picture, string name)
+    private string CachePicture(Picture? picture, string name)
     {
         if (picture == null)
             return "";

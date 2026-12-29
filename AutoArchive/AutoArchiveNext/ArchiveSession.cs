@@ -135,6 +135,8 @@ internal sealed class ArchiveSession
                 return await Task.Run(Games.Installed);
             case "resolveSteam":
                 return await Task.Run(() => Games.Resolve(data.GetProperty("steamId").GetString()!));
+            case "resolveExe":
+                return await Task.Run(() => Games.ResolveExe(data.GetProperty("exe").GetString()!));
             case "openFolder":
                 var game = FindGame(GameId());
                 var path = data.GetProperty("kind").GetString() switch

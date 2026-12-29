@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchiveNext-1.0.0.0"><strong>下载 Next</strong></a>
+  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchiveNext-1.0.1.0"><strong>下载 Next</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchivePlus-2.1.0.0"><strong>下载 Plus</strong></a>
   &nbsp; · &nbsp;
@@ -18,7 +18,11 @@
 
 ## AutoArchive Next
 
-Next 提供深浅两种主题。打开游戏库，选择已安装的 Steam 游戏或手动填写存档目录。选中游戏后，点击「立即备份」或按 <kbd>F9</kbd> 保存进度。开启「定时备份」后，倒计时针对当前选中的游戏。
+Next 提供深浅两种主题。打开「游戏库」→「添加游戏」，可以从 Steam 选择已安装的游戏，也可以手动添加。
+
+手动添加时，在「游戏程序」中选择游戏运行时的 `.exe` 文件。Next 优先匹配本机 Steam 游戏。没有匹配到时，依次使用程序的产品名、文件说明或文件名。封面和背景图分别从 Steam 缓存、游戏安装目录和程序图标中获取，缺图时使用内置插画。核对游戏名称，填写存档目录后点击「添加游戏」。
+
+选中游戏后，点击「立即备份」或按 <kbd>F9</kbd> 保存进度。开启「定时备份」后，倒计时针对当前选中的游戏。
 
 在「备份回放」中用左右方向键切换记录，或到「全部记录」按备注、日期和备份方式筛选。恢复前请退出游戏并备份当前进度。恢复会覆盖同名文件，保留其他文件。
 

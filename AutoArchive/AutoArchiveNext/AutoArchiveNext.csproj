@@ -9,7 +9,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Product>AutoArchive Next</Product>
-    <Version>1.0.0.0</Version>
+    <Version>1.0.1.0</Version>
     <Authors>BugLordI</Authors>
     <Company>BugLordI</Company>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
@@ -20,6 +20,8 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);Web\node_modules\**;Web\dist\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="AutoArchiveNext.Tests" />
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2592.51" GeneratePathProperty="true" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.8" />
     <ProjectReference Include="..\SteamTool\SteamTool.csproj" />
