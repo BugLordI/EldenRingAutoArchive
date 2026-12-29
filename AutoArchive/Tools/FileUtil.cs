@@ -15,6 +15,8 @@ namespace AutoArchive.Tools
     /// </summary>
     public class FileUtil
     {
+        private static readonly char[] invalidFileNameChars = Path.GetInvalidFileNameChars();
+
         /// <summary>
         /// 复制目录下的所有文件以及子目录下的所有文件(包含子目录)
         /// </summary>
@@ -61,10 +63,9 @@ namespace AutoArchive.Tools
 
         public static string SanitizePath(string path)
         {
-            char[] invalidChars = Path.GetInvalidFileNameChars();
-            foreach (char invalidChar in invalidChars)
+            foreach (char invalidChar in invalidFileNameChars)
             {
-                path = path.Replace(invalidChar.ToString(), " ");
+                path = path.Replace(invalidChar, ' ');
             }
             return path;
         }

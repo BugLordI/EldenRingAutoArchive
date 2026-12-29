@@ -5,14 +5,13 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
-using AutoArchive.DataBase;
-using AutoArchive.Tools;
 using AutoArchivePlus.Command;
 using AutoArchivePlus.Component;
 using AutoArchivePlus.Forms;
 using AutoArchivePlus.Language;
 using AutoArchivePlus.Mapper;
 using AutoArchivePlus.Model;
+using Microsoft.EntityFrameworkCore;
 using ProjectAutoManagement.Utils;
 using System;
 using System.Collections.ObjectModel;
@@ -46,11 +45,8 @@ namespace AutoArchivePlus.ViewModel
 
         private void initList()
         {
-            using (BaseContext<Project> baseContext = new DBContext<Project>())
-            {
-                Projects = new ObservableCollection<Project>(baseContext.Entity);
-                baseContext.Dispose();
-            }
+            using DBContext dbContext = new();
+            Projects = new ObservableCollection<Project>(dbContext.Projects.AsNoTracking());
             // 新建按钮
             Projects.Insert(0, new Project());
         }
@@ -216,18 +212,10 @@ namespace AutoArchivePlus.ViewModel
                                    LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (result == MessageBoxResult.Yes)
                 {
-                    using (BaseContext<Project> baseContext = new DBContext<Project>())
-                    {
-                        using (DBContext<Backup> backupDbcontext = new DBContext<Backup>())
-                        {
-                            backupDbcontext.RemoveAll(e => e.ProjectId == project.Id);
-                            baseContext.Entity.Remove(project);
-                            backupDbcontext.SaveChanges();
-                            baseContext.SaveChanges();
-                            App.GlobalMessage(LanguageManager.Instance["DeleteSuccessTip"]);
-                            initList();
-                        }
-                    }
+                    using DBContext dbContext = new();
+                    dbContext.DeleteProject(project.Id);
+                    App.GlobalMessage(LanguageManager.Instance["DeleteSuccessTip"]);
+                    initList();
                 }
             }
         });

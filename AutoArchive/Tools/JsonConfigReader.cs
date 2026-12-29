@@ -8,7 +8,6 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
 
@@ -19,7 +18,7 @@ namespace AutoArchive.Tools
     /// </summary>
     public class JsonConfigReader
     {
-        private JToken token;
+        private readonly JToken token;
 
         /// <summary>
         /// 初始化配置文件实例
@@ -39,38 +38,30 @@ namespace AutoArchive.Tools
         {
             get
             {
-                String result = String.Empty;
-                if (token != null && !String.IsNullOrEmpty(key))
+                if (String.IsNullOrEmpty(key))
                 {
-                    String[] keys = key.Split(':');
-                    JToken jToken = token.DeepClone();
-                    foreach (String p in keys)
-                    {
-                        jToken = jToken[p];
-                    }
-                    result = jToken?.ToString();
+                    return String.Empty;
                 }
-                return result;
+                JToken value = token;
+                foreach (String part in key.Split(':'))
+                {
+                    value = value?[part];
+                }
+                return value?.ToString();
             }
         }
 
         /// <summary>
         /// 读取json文件
         /// </summary>
-        /// <typeparam name="T"></typeparam>
         /// <param name="jsonFile">json文件路径</param>
         /// <param name="encoding">文件编码，如果不指定则使用默认编码去读取</param>
         /// <returns>指定的对象</returns>
         public static JToken readJson(String jsonFile, Encoding encoding)
         {
-            using (StreamReader sr = new StreamReader(jsonFile, encoding == null ? Encoding.Default : encoding))
-            {
-                using (JsonTextReader reader = new JsonTextReader(sr))
-                {
-                    var array = JToken.ReadFrom(reader);
-                    return array;
-                }
-            }
+            using StreamReader stream = new(jsonFile, encoding ?? Encoding.Default);
+            using JsonTextReader reader = new(stream);
+            return JToken.ReadFrom(reader);
         }
     }
 }

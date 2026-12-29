@@ -15,7 +15,6 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Timers;
 using System.Windows;
 using System.Windows.Input;
 using Tools;
@@ -123,8 +122,8 @@ namespace AutoArchivePlus.ViewModel
                 };
                 if (FileUtil.copyDirectory(CurrentProject.ArchivePath, desPath))
                 {
-                    using DBContext<Backup> dbContext = new DBContext<Backup>();
-                    dbContext.Entity.Add(backup);
+                    using DBContext dbContext = new();
+                    dbContext.Backups.Add(backup);
                     dbContext.SaveChanges();
                 }
                 readBackups(CurrentProject.Id);
@@ -166,9 +165,9 @@ namespace AutoArchivePlus.ViewModel
                     {
                         dir.Delete(true);
                     }
-                    using DBContext<Backup> dBContext = new DBContext<Backup>();
-                    dBContext.Entity.Remove(backup);
-                    dBContext.SaveChanges();
+                    using DBContext dbContext = new();
+                    dbContext.Backups.Remove(backup);
+                    dbContext.SaveChanges();
                     App.GlobalMessage(LanguageManager.Instance["DeleteBackupSuccessTip"]);
                     readBackups(CurrentProject.Id);
                 }
@@ -196,16 +195,17 @@ namespace AutoArchivePlus.ViewModel
 
         private void readBackups(string id)
         {
-            if (id != Constant.HOME_PAGE_ID)
-            {
-                using DBContext<Project> dBContext = new DBContext<Project>();
-                var project = dBContext.Entity.Include(e => e.Backups).Where(e => e.Id == id).FirstOrDefault();
-                Backups = new ObservableCollection<Object>(project.Backups.OrderBy(e=>e.DateTimeStamp).Reverse());
-            }
-            else
+            if (id == Constant.HOME_PAGE_ID)
             {
                 Backups = null;
+                return;
             }
+
+            using DBContext dbContext = new();
+            var history = dbContext.Backups.AsNoTracking()
+                .Where(backup => backup.ProjectId == id)
+                .OrderByDescending(backup => backup.DateTimeStamp);
+            Backups = new ObservableCollection<Object>(history);
         }
 
         #endregion

@@ -6,43 +6,37 @@
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
 using AutoArchive.DataBase;
-using AutoArchive.Tools;
+using AutoArchivePlus.Model;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.IO;
+using System.Linq;
 
 namespace AutoArchivePlus.Mapper
 {
-    public class DBContext<T> : BaseContext<T> where T : BaseEntity
+    public class DBContext : BaseContext
     {
-        public static String connStr;
+        private static readonly string connectionString = App.ConfigReader["ConnectionStrings:DBConnection"] ?? "Data Source=save.db";
 
-        public override DbSet<T> Entity { set; get; }
+        protected override string ConnectionString => connectionString;
 
-
-        public override void Configuring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (connStr == null)
-            {
-                connStr = App.ConfigReader["ConnectionStrings:DBConnection"];
-            }
-            optionsBuilder.UseSqlite(connStr ?? "Data Source=save.db");
-        }
+        public DbSet<Config> Configs { get; set; }
+        public DbSet<Project> Projects { get; set; }
+        public DbSet<Backup> Backups { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<T>();
+            modelBuilder.Entity<Project>()
+                .HasMany(project => project.Backups)
+                .WithOne()
+                .HasForeignKey(backup => backup.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
-        public void RemoveAll(Func<T, bool> func)
+        public void DeleteProject(string projectId)
         {
-            foreach (var item in Entity)
-            {
-                if (func(item))
-                {
-                    Entity.Remove(item);
-                }
-            }
+            using var transaction = Database.BeginTransaction();
+            Backups.Where(backup => backup.ProjectId == projectId).ExecuteDelete();
+            Projects.Where(project => project.Id == projectId).ExecuteDelete();
+            transaction.Commit();
         }
     }
 }

@@ -11,10 +11,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.Versioning;
 using System.Text;
 
 namespace SteamTool
 {
+    [SupportedOSPlatform("windows")]
     public class Steam
     {
         public const String STEAM_REGISTRY_KEY_PATH = @"HKEY_CURRENT_USER\SOFTWARE\Valve\Steam";
@@ -31,7 +33,7 @@ namespace SteamTool
 
         public static List<SteamAppInfo> GetInstalledApps()
         {
-            List<AppConfiguration> appSaveInfos = readJson("GamesSaveDirectory.json", Encoding.UTF8);
+            var appSaveInfos = readJson("GamesSaveDirectory.json", Encoding.UTF8).ToLookup(info => info.AppId);
             List<SteamAppInfo> steamAppInfos = new List<SteamAppInfo>();
             steamPath = GetSteamPath();
             steamUserId = GetSteamActiveUserId();
@@ -53,15 +55,15 @@ namespace SteamTool
                                 {
                                     continue;
                                 }
-                                String installDir = dic["installdir"] as String;
+                                String installDir = appPath + STEAM_APPS_INSTALL_PATH + (dic["installdir"] as String);
                                 SteamAppInfo steamAppInfo = new SteamAppInfo()
                                 {
                                     Appid = dic["appid"] as String,
                                     Name = dic["name"] as String,
-                                    Installdir = appPath + STEAM_APPS_INSTALL_PATH + installDir,
-                                    ExecutablePath = appPath + STEAM_APPS_INSTALL_PATH + installDir,
+                                    Installdir = installDir,
+                                    ExecutablePath = installDir,
                                 };
-                                infoFix(appSaveInfos.FirstOrDefault(e => e.AppId == steamAppInfo.Appid), ref steamAppInfo);
+                                infoFix(appSaveInfos[steamAppInfo.Appid].FirstOrDefault(), steamAppInfo);
                                 steamAppInfos.Add(steamAppInfo);
 
                             }
@@ -105,7 +107,7 @@ namespace SteamTool
             return null;
         }
 
-        private static void infoFix(AppConfiguration appSaveInfo, ref SteamAppInfo steamAppInfo)
+        private static void infoFix(AppConfiguration appSaveInfo, SteamAppInfo steamAppInfo)
         {
             if (appSaveInfo != null)
             {

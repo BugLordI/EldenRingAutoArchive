@@ -5,8 +5,6 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
-using AutoArchive.DataBase;
-using AutoArchive.Tools;
 using AutoArchivePlus.Command;
 using AutoArchivePlus.Forms;
 using AutoArchivePlus.Language;
@@ -56,42 +54,32 @@ namespace AutoArchivePlus.ViewModel
 
         public ICommand SaveProject => new ControlCommand(_ =>
         {
-            if (_ is ProjectForm projectForm)
+            if (_ is not ProjectForm projectForm || !dataCheck())
             {
-                if (dataCheck())
-                {
-                    if (projectForm.isEditModel)
-                    {
-                        String projectId = projectForm.Tag as String;
-                        using BaseContext<Project> baseContext = new DBContext<Project>();
-                        var project = baseContext.Entity.FirstOrDefault(e => e.Id.Equals(projectId));
-                        project.Name = GameName;
-                        project.InstallPath = GameInstallPath;
-                        project.ArchivePath = GameArchivePath;
-                        project.BackupPath = GameBackupPath;
-                        project.ImageLocation = extraIcon(GameInstallPath, GameName);
-                        baseContext.SaveChanges();
-                    }
-                    else
-                    {
-                        using BaseContext<Project> baseContext = new DBContext<Project>();
-                        Project project = new Project()
-                        {
-                            Id = Guid.NewGuid().ToString(),
-                            Name = gameName,
-                            InstallPath = gameInstallPath,
-                            ArchivePath = gameArchivePath,
-                            BackupPath = gameBackupPath,
-                            ImageLocation = extraIcon(gameInstallPath, gameName)
-                        };
-                        baseContext.Entity.Add(project);
-                        baseContext.SaveChanges();
-                    }
-                    App.GlobalMessage(LanguageManager.Instance["DataSavedSuccess"]);
-                    projectForm.dataHasChanged = true;
-                    projectForm.Close();
-                }
+                return;
             }
+
+            using DBContext dbContext = new();
+            Project project;
+            if (projectForm.isEditModel)
+            {
+                project = dbContext.Projects.Find(projectForm.Tag);
+            }
+            else
+            {
+                project = new Project { Id = Guid.NewGuid().ToString() };
+                dbContext.Projects.Add(project);
+            }
+
+            project.Name = GameName;
+            project.InstallPath = GameInstallPath;
+            project.ArchivePath = GameArchivePath;
+            project.BackupPath = GameBackupPath;
+            project.ImageLocation = extraIcon(GameInstallPath, GameName);
+            dbContext.SaveChanges();
+            App.GlobalMessage(LanguageManager.Instance["DataSavedSuccess"]);
+            projectForm.dataHasChanged = true;
+            projectForm.Close();
         });
 
         public ICommand ProjectSeletionChanged => new ControlCommand(selectedItem =>
@@ -101,7 +89,7 @@ namespace AutoArchivePlus.ViewModel
             GameArchivePath = null;
             if (selectedItem is String item)
             {
-                selected = App.InstalledApps.Where(e => e.Name.Contains(item)).FirstOrDefault();
+                selected = App.InstalledApps.FirstOrDefault(e => e.Name.Contains(item));
                 if (File.Exists(selected.ExecutablePath))
                 {
                     GameInstallPath = new FileInfo(selected.ExecutablePath).FullName;

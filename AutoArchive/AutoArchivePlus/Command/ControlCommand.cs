@@ -12,9 +12,14 @@ namespace AutoArchivePlus.Command
 {
     internal class ControlCommand : ICommand
     {
-        public event EventHandler CanExecuteChanged;
+        // 命令始终可执行，启用状态由控件绑定控制。
+        public event EventHandler CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
 
-        private Action<object> executeMethod;
+        private readonly Action<object> executeMethod;
 
         public ControlCommand(Action<object> executeMethod)
         {

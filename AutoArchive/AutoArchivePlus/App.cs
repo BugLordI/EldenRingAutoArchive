@@ -12,6 +12,7 @@ using AutoArchivePlus.Language;
 using AutoArchivePlus.Mapper;
 using AutoArchivePlus.Model;
 using KeyboardTool.Enums;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using SteamTool;
 using System;
@@ -111,8 +112,9 @@ namespace AutoArchivePlus
 
         static void LoadSetting()
         {
-            using DBContext<Config> dBContext = new();
-            Config config = dBContext.Entity.Where(e => e.Type == Constant.APP_CONFIG_TYPE).FirstOrDefault();
+            using DBContext dbContext = new();
+            dbContext.Database.EnsureCreated();
+            Config config = dbContext.Configs.AsNoTracking().FirstOrDefault(e => e.Type == Constant.APP_CONFIG_TYPE);
             if (config == null)
             {
                 appSetting.EnableQuickBackup = true;
@@ -124,13 +126,12 @@ namespace AutoArchivePlus
                     Type = Constant.APP_CONFIG_TYPE,
                     Content = JsonConvert.SerializeObject(AppSetting)
                 };
-                dBContext.Entity.Add(config);
-                dBContext.SaveChanges();
+                dbContext.Configs.Add(config);
+                dbContext.SaveChanges();
             }
             else
             {
-                String content = config.Content;
-                appSetting = JsonConvert.DeserializeObject<AppConfig>(content);
+                appSetting = JsonConvert.DeserializeObject<AppConfig>(config.Content);
             }
         }
 

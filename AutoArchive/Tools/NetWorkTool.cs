@@ -13,6 +13,8 @@ namespace Tools
 {
     public class NetWorkTool
     {
+        private static readonly HttpClient httpClient = new();
+
         public static async void CrawlInformation(String url, Action<String> action)
         {
             try
@@ -28,19 +30,12 @@ namespace Tools
 
         public static async Task<string> GetWebPageContent(string url)
         {
-            using (HttpClient httpClient = new HttpClient())
+            using HttpResponseMessage response = await httpClient.GetAsync(url);
+            if (!response.IsSuccessStatusCode)
             {
-                HttpResponseMessage response = await httpClient.GetAsync(url);
-                if (response.IsSuccessStatusCode)
-                {
-                    string content = await response.Content.ReadAsStringAsync();
-                    return content;
-                }
-                else
-                {
-                    throw new Exception($"Failed to retrieve web page. Status code: {response.StatusCode}");
-                }
+                throw new Exception($"Failed to retrieve web page. Status code: {response.StatusCode}");
             }
+            return await response.Content.ReadAsStringAsync();
         }
     }
 }

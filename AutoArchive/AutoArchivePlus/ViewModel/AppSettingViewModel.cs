@@ -5,7 +5,6 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
-using AutoArchive.Tools;
 using AutoArchivePlus.Command;
 using AutoArchivePlus.Language;
 using AutoArchivePlus.Mapper;
@@ -17,7 +16,6 @@ using KeyboardTool.Enums;
 using Newtonsoft.Json;
 using System;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -83,8 +81,8 @@ namespace AutoArchivePlus.ViewModel
 
         public ICommand SaveSettings => new ControlCommand(obj =>
         {
-            using DBContext<Config> dBContext = new DBContext<Config>();
-            Config config = dBContext.Entity.Where(e => e.Type == Constant.APP_CONFIG_TYPE).FirstOrDefault();
+            using DBContext dbContext = new();
+            Config config = dbContext.Configs.FirstOrDefault(e => e.Type == Constant.APP_CONFIG_TYPE);
             if (String.IsNullOrEmpty(AppSetting.QuickBackupKeyString))
             {
                 AppSetting.EnableQuickBackup = false;
@@ -99,16 +97,12 @@ namespace AutoArchivePlus.ViewModel
                 config = new Config()
                 {
                     Id = Guid.NewGuid().ToString(),
-                    Type = Constant.APP_CONFIG_TYPE,
-                    Content = JsonConvert.SerializeObject(AppSetting)
+                    Type = Constant.APP_CONFIG_TYPE
                 };
-                dBContext.Entity.Add(config);
+                dbContext.Configs.Add(config);
             }
-            else
-            {
-                config.Content = JsonConvert.SerializeObject(AppSetting);
-            }
-            dBContext.SaveChanges();
+            config.Content = JsonConvert.SerializeObject(AppSetting);
+            dbContext.SaveChanges();
             Panel panel = obj as Panel;
             panel.ShowSuccessMessage(LanguageManager.Instance["DataSavedSuccess"]);
             var result = MessageBox.Show(LanguageManager.Instance["SettingRestartTip"], 
