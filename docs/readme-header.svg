@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 240" width="1080" height="240" role="img" aria-labelledby="title">
+  <title id="title">老贼的游戏盒 Plus · AutoArchivePlus</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".25">
+      <stop stop-color="#101820"/>
+      <stop offset=".56" stop-color="#1b2c38"/>
+      <stop offset="1" stop-color="#304553"/>
+    </linearGradient>
+    <radialGradient id="dusk">
+      <stop stop-color="#ffdda0" stop-opacity=".95"/>
+      <stop offset=".43" stop-color="#d49760" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#d28d5e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff2c2"/>
+      <stop offset="1" stop-color="#e99c56"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1080" height="240" rx="14"/></clipPath>
+    <path id="spire" d="M-6 0v-32l-2-4h2l5-19 1-13 1 13 5 19h2l-2 4V0z"/>
+    <path id="star" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1z"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1080" height="240" fill="url(#sky)"/>
+    <ellipse cx="832" cy="143" rx="318" ry="211" fill="url(#dusk)"/>
+    <circle cx="832" cy="117" r="70" fill="url(#sun)"/>
+    <g stroke="#ffdd9e" fill="none">
+      <circle cx="832" cy="117" r="81" opacity=".63"/>
+      <circle cx="832" cy="117" r="109" opacity=".28"/>
+      <path d="M832 0v39m-112 78h30m164 0h30" opacity=".7"/>
+      <path d="m832 27 6 9-6 9-6-9z" fill="#fce3ad"/>
+    </g>
+    <g fill="#ffe1ad">
+      <use href="#star" x="671" y="46"/><use href="#star" x="966" y="80"/>
+      <circle cx="580" cy="68" r="1"/><circle cx="631" cy="102" r="1.4"/>
+      <circle cx="726" cy="25" r="1"/><circle cx="934" cy="31" r="1.3"/>
+      <circle cx="1005" cy="51" r="1"/><circle cx="1015" cy="98" r="1.3"/>
+    </g>
+    <path fill="#ac8469" opacity=".72" d="m550 203 96-52 27 5 42-24 22 8 32-21 19 14 35 8 28-16 30 13 22-14 17 4 22-16 25 16 43-9 70 37v84H550z"/>
+    <path fill="#50535a" d="m451 224 145-67 43 17 49-24 48 20 48-17 36 8 38-16 30 9 40-8 24-18 16 5 34-26 18 7 60-38v164H451z"/>
+    <path fill="#293944" d="m340 240 153-46 79-5 49-10 44 14 68-20 35 14 33-10 63 11 50-26 22 2 44-22 30 5 70-28v121z"/>
+    <g fill="#192833">
+      <path d="M770 164v-27h13v-10h9v-15h15v-12h14V84h11v25h13v-9h14v24h15v11h11v35z"/>
+      <use href="#spire" x="786" y="152"/><use href="#spire" x="808" y="136"/>
+      <use href="#spire" transform="translate(829 135) scale(1.28 1.21)"/>
+      <use href="#spire" x="855" y="141"/><use href="#spire" x="875" y="156"/>
+      <path d="m650 240 53-32 20-4 17-27 31-16 11-12 37-3 29 7 32-2 21 19 18 6 13 19 80 45z"/>
+    </g>
+    <path stroke="#f8ce8b" stroke-width="2" d="M826 102v6m6-6v6m-24 6v4m48 0v6m-67 9v4m39-10v5m13-2v4m29 8v3"/>
+    <path fill="#101b24" d="m500 240 73-28 58-8 42 10 43 5 42-17 28 4 67-24 21 4 44 20 41-16 28-1 32-24 22-4 39-24v103z"/>
+    <g fill="#eec381">
+      <path d="m58 75 14-7 14 7-14 7z"/>
+      <path d="m58 81 14 7 14-7m-28 6 14 7 14-7" fill="none" stroke="#eec381" stroke-width="2"/>
+      <text x="100" y="87" font-family="Segoe UI,Arial,sans-serif" font-size="17" letter-spacing="4" font-weight="600">AUTOARCHIVE</text>
+    </g>
+    <text x="54" y="164" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="59" font-weight="700" fill="#fff8ea">老贼的游戏盒<tspan dx="15" fill="#f3cb8b" font-family="Georgia,serif" font-style="italic">Plus</tspan></text>
+  </g>
+</svg>

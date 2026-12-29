@@ -1,60 +1,79 @@
-# 老贼的游戏盒 Plus
+<h1 align="center">
+  <img src="docs/readme-header.svg" width="100%" alt="老贼的游戏盒 Plus · AutoArchivePlus">
+</h1>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF%20%E9%BB%91%E5%A4%9C%E5%90%9B%E4%B8%B4-ELDEN%20RING%20NIGHTREIGN-4069E0" alt="艾尔登法环 黑夜君临 · ELDEN RING NIGHTREIGN">
-    <img src="https://img.shields.io/badge/%E9%BB%91%E7%A5%9E%E8%AF%9D%EF%BC%9A%E6%82%9F%E7%A9%BA-Black%20Myth%3A%20Wukong-lightgray" alt="黑神话：悟空 · Black Myth: Wukong">
-    <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF-Elden%20Ring-gold" alt="艾尔登法环 · Elden Ring">
-    <br>
-    <img src="https://img.shields.io/badge/%E9%BB%91%E6%9A%97%E4%B9%8B%E9%AD%82-Dark%20Souls-black" alt="黑暗之魂 · Dark Souls">
-    <img src="https://img.shields.io/badge/%E5%8F%AA%E7%8B%BC%EF%BC%9A%E5%BD%B1%E9%80%9D%E4%BA%8C%E5%BA%A6-Sekiro%3A%20Shadows%20Die%20Twice-orange" alt="只狼：影逝二度 · Sekiro: Shadows Die Twice">
-    <img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB-Lords%20of%20the%20Fallen-darkblue" alt="堕落之主 · Lords of the Fallen">
+  在 Windows 上管理游戏存档。按 <kbd>F12</kbd> 备份当前进度，按时间或备注找回存档。
 </p>
 
-AutoArchivePlus 是一款 Windows 游戏存档备份工具。挑战首领前可以按 `F12` 保存一份进度，也可以按设定的时间间隔备份。备份目录按游戏名称和时间命名，恢复时可以根据日期和备注选择进度。
+<p align="center">
+  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/latest"><strong>下载 Plus</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0">运行环境</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/BugLordI/EldenRingAutoArchive/issues">反馈问题</a>
+</p>
 
-[下载安装包](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest) · [下载 .NET 8 桌面运行时](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0) · [反馈问题](https://github.com/BugLordI/EldenRingAutoArchive/issues)
+## 快速开始
 
-## 第一次备份
+1. **安装工具**　安装 [.NET 8 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0)，再运行[发布页](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest)中的 `AutoArchivePlus-*-setup.exe`。
+2. **添加游戏**　在首页选择「点击添加新的游戏」。选择已安装的 Steam 游戏或输入游戏名称，核对路径后保存。
+3. **打开项目**　选中游戏卡片，点击「打开选择」。如需同时启动游戏，勾选「并启动程序」。
+4. **备份进度**　输入备注，例如「王城首领战前」，点击「备份」。在新记录上点击「打开路径」，核对存档文件。
 
-在 Windows x64 上安装 **.NET 8 桌面运行时（x64）**，然后从发布页下载并运行 `AutoArchivePlus-*-setup.exe`。
+## 游戏与存档路径
 
-1. 在首页选择 **点击添加新的游戏**，从列表选择已安装的 Steam 游戏，或手动输入名称。
-2. 核对 **游戏路径**、**存档路径** 和 **备份路径**，确认后点击 **保存**。
-3. 在首页选中游戏，点击 **打开选择**。勾选 **并启动程序** 会同时启动游戏。
-4. 输入容易辨认的备注，例如「王城首领战前」，点击 **备份**。在新记录上点击 **打开路径**，核对存档文件。
+<p align="center">
+  <img src="https://img.shields.io/badge/%E9%BB%91%E7%A5%9E%E8%AF%9D%EF%BC%9A%E6%82%9F%E7%A9%BA-Black%20Myth%3A%20Wukong-E8BF83?labelColor=263744&amp;style=flat-square" alt="黑神话：悟空 · Black Myth: Wukong">
+  <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF%20%E9%BB%91%E5%A4%9C%E5%90%9B%E4%B8%B4-ELDEN%20RING%20NIGHTREIGN-E8BF83?labelColor=263744&amp;style=flat-square" alt="艾尔登法环 黑夜君临 · ELDEN RING NIGHTREIGN">
+  <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF-Elden%20Ring-E8BF83?labelColor=263744&amp;style=flat-square" alt="艾尔登法环 · Elden Ring">
+  <br>
+  <img src="https://img.shields.io/badge/%E9%BB%91%E6%9A%97%E4%B9%8B%E9%AD%82-Dark%20Souls-E8BF83?labelColor=263744&amp;style=flat-square" alt="黑暗之魂 · Dark Souls">
+  <img src="https://img.shields.io/badge/%E5%8F%AA%E7%8B%BC%EF%BC%9A%E5%BD%B1%E9%80%9D%E4%BA%8C%E5%BA%A6-Sekiro%3A%20Shadows%20Die%20Twice-E8BF83?labelColor=263744&amp;style=flat-square" alt="只狼：影逝二度 · Sekiro: Shadows Die Twice">
+  <img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB-Lords%20of%20the%20Fallen-E8BF83?labelColor=263744&amp;style=flat-square" alt="堕落之主 · Lords of the Fallen">
+</p>
 
-| 设置项 | 填写内容 |
-| --- | --- |
-| 游戏路径 | 游戏的可执行文件（`.exe`） |
-| 存档路径 | 游戏实际写入进度的文件夹。工具会复制整个目录及其子目录 |
-| 备份路径 | 存放各次备份的独立文件夹，默认为 `%USERPROFILE%\AutoArchive`。请选在存档目录之外 |
+AutoArchivePlus 会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)尝试填写 Steam 游戏的路径。《黑神话：悟空》需要手动选择路径。其他游戏若未能自动填写，可点击「更新游戏信息库」或手动选择。
 
-工具会尝试根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)填写 Steam 游戏的路径。《黑神话：悟空》需要手动选择游戏和存档路径。其他游戏若未能自动填写，可手动选择或点击 **更新游戏信息库**。
+| 设置项 | 选择位置 |
+| :--- | :--- |
+| **游戏路径** | 游戏的可执行文件（`.exe`） |
+| **存档路径** | 游戏写入进度的文件夹，备份时会复制整个目录及其子目录 |
+| **备份路径** | 存档目录以外的独立文件夹，默认位置为 `%USERPROFILE%\AutoArchive` |
 
 ## 备份与恢复
 
-- **快捷备份**　打开游戏项目后按 `F12`。可在 **设置 → 快捷备份** 中修改按键，保存后重启工具生效。
-- **定时备份**　在游戏详情页填写间隔秒数，默认值为 `180`，勾选 **开启定时任务**。保持工具运行，并确认当前选中的游戏。
-- **恢复进度**　先退出游戏，备份当前进度，再找到目标记录。点击 **打开路径** 核对文件后，点击 **恢复** 并确认。
+### 选择备份方式
 
+| 方式 | 操作 |
+| :--- | :--- |
+| **手动备份** | 填写备注，点击「备份」，方便按剧情节点查找 |
+| **快捷备份** | 默认按 <kbd>F12</kbd>。可在「设置 → 快捷备份」中修改，保存后重启工具生效 |
+| **定时备份** | 设置间隔并勾选「开启定时任务」，默认间隔为 180 秒。保持工具运行并选中目标游戏 |
+
+### 恢复指定进度
+
+先退出游戏并备份当前进度。在历史记录中按日期和备注找到目标存档，点击「打开路径」核对文件，再点击「恢复」并确认。
+
+> [!IMPORTANT]
 > 恢复会覆盖同名文件，保留存档目录中的其他文件。使用云存档时，请核对同步方向，避免云端覆盖刚恢复的进度。
 
-右键首页的游戏卡片可以编辑路径或删除项目。删除项目会移除列表中的项目和备份记录，磁盘上的备份目录会保留。删除单条备份会同时删除对应的备份目录。
+### 管理备份文件
+
+- **删除单条备份**会同时删除记录和对应的备份目录。
+- **删除游戏项目**会移除项目及其备份记录，保留磁盘上的备份文件。右键首页的游戏卡片可编辑或删除项目。
 
 ## 从源码构建
 
-只获取最新源码可使用浅克隆。
+在 Visual Studio 中安装 **.NET 桌面开发** 工作负载和 .NET 8 SDK。使用开发者 PowerShell 获取最新源码并构建。
 
 ```powershell
 git clone --depth 1 --branch master https://github.com/BugLordI/EldenRingAutoArchive.git
 Set-Location -LiteralPath .\EldenRingAutoArchive
-```
-
-使用安装了 **.NET 桌面开发** 工作负载和 .NET 8 SDK 的 Visual Studio 打开 [AutoArchive.sln](AutoArchive/AutoArchive.sln)，还原 NuGet 包，将 `AutoArchivePlus` 设为启动项目。也可以在 Visual Studio 开发者 PowerShell 中构建。
-
-```powershell
 MSBuild.exe .\AutoArchive\AutoArchive.sln -restore -p:Configuration=Release
 ```
+
+在 Visual Studio 中调试时，打开 [AutoArchive.sln](AutoArchive/AutoArchive.sln)，将 `AutoArchivePlus` 设为启动项目。
 
 ## 许可证
 
