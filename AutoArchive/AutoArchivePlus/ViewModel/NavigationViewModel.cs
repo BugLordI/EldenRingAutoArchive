@@ -24,13 +24,15 @@ namespace AutoArchivePlus.ViewModel
             {
                 new Project
                 {
-                    Name = LanguageManager.Instance["Home"],
+                    Name = LanguageManager.Instance["GameLibrary"],
                     ImageLocation="pack://application:,,,/Resources/img/home.png",
                     IsSelect = true,
                     Id=Constant.HOME_PAGE_ID
                 }
             };
             RunningProjectsManager.OnRunningSubscribe(OnRunningProject);
+            RunningProjectsManager.OnChangedSubscribe(SelectProject);
+            RunningProjectsManager.OnStopSubscribe(OnProjectClosed);
         }
 
         #region Propertites
@@ -53,18 +55,7 @@ namespace AutoArchivePlus.ViewModel
         {
             if (obj is Project project)
             {
-                foreach (var pro in Projects)
-                {
-                    if (pro.Id == project.Id)
-                    {
-                        pro.IsSelect = true;
-                        RunningProjectsManager.ChangeProject(pro);
-                    }
-                    else
-                    {
-                        pro.IsSelect = false;
-                    }
-                }
+                RunningProjectsManager.ChangeProject(project);
             }
         });
 
@@ -72,20 +63,7 @@ namespace AutoArchivePlus.ViewModel
         {
             if (obj is Project project)
             {
-                Projects.Remove(project);
                 RunningProjectsManager.Remove(project);
-                for (int i = Projects.Count - 1; i >= 0; i--)
-                {
-                    if (i == Projects.Count - 1)
-                    {
-                        Projects[i].IsSelect = true;
-                        RunningProjectsManager.ChangeProject(Projects[i]);
-                    }
-                    else
-                    {
-                        Projects[i].IsSelect = false;
-                    }
-                }
             }
         });
 
@@ -98,14 +76,28 @@ namespace AutoArchivePlus.ViewModel
 
         #endregion
 
+        private void OnProjectClosed(Project project)
+        {
+            Projects.Remove(project);
+            if (project.IsSelect)
+            {
+                project.IsSelect = false;
+                RunningProjectsManager.ChangeProject(Projects[^1]);
+            }
+        }
+
         private void OnRunningProject(Project project)
         {
-            project.IsSelect = true;
-            foreach (var pro in Projects)
-            {
-                pro.IsSelect = false;
-            }
             Projects.Add(project);
+            SelectProject(project);
+        }
+
+        private void SelectProject(Project project)
+        {
+            foreach (var item in Projects)
+            {
+                item.IsSelect = item.Id == project.Id;
+            }
         }
     }
 }

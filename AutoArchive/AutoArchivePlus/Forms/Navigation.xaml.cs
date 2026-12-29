@@ -5,7 +5,6 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
-using System.Windows;
 using System.Windows.Controls;
 
 namespace AutoArchivePlus.Forms
@@ -18,10 +17,6 @@ namespace AutoArchivePlus.Forms
         public Navigation()
         {
             InitializeComponent();
-        }
-
-        private void UserControl_Loaded(object sender, RoutedEventArgs e)
-        {
         }
     }
 }

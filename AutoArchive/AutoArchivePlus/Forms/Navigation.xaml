@@ -7,29 +7,46 @@
     xmlns:language="clr-namespace:AutoArchivePlus.Language"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="clr-namespace:AutoArchivePlus.ViewModel"
-    d:DesignHeight="450"
-    d:DesignWidth="196"
-    Loaded="UserControl_Loaded"
+    d:DesignHeight="610"
+    d:DesignWidth="192"
+    BorderBrush="#E6E8F2"
+    BorderThickness="0,0,1,0"
     mc:Ignorable="d">
-    <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="../Resources/Styles/NavigationBarStyle.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </UserControl.Resources>
+    <UserControl.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
+            <GradientStop Color="#F7F7FD" Offset="0" />
+            <GradientStop Color="#FAFAFE" Offset="0.65" />
+            <GradientStop Color="#F4F5FD" Offset="1" />
+        </LinearGradientBrush>
+    </UserControl.Background>
     <UserControl.DataContext>
         <vm:NavigationViewModel x:Name="dc" />
     </UserControl.DataContext>
-    <Grid x:Name="root">
+    <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition />
-            <RowDefinition Height="0.078*" MaxHeight="34" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <StackPanel
-            x:Name="menu"
-            Grid.Row="0"
-            Height="Auto">
+        <StackPanel Orientation="Horizontal" Margin="16,23,0,25">
+            <Grid Width="30" Height="30" Margin="0,0,9,0">
+                <Path Fill="#534BCE" Data="M2,9 L15,16 28,9 V20 Q28,22 26,23 L17,28 Q15,29 13,28 L4,23 Q2,22 2,20 Z" />
+                <Path Fill="#746AF0" Data="M2,9 L15,16 V28.5 Q14,28.5 13,28 L4,23 Q2,22 2,20 Z" />
+                <Path Fill="#FBFAFF" Data="M2,9 L15,13 28,9 V12 L15,19 2,12 Z" />
+                <Path Data="M2,7 L13,1.5 Q15,0.5 17,1.5 L28,7 Q30,8 28,9 L17,14.5 Q15,15.5 13,14.5 L2,9 Q0,8 2,7 Z">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0" Color="#A49AFF" />
+                            <GradientStop Offset="1" Color="#6659EE" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+                <Path Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M19,20 L24,17.3" />
+            </Grid>
+            <TextBlock VerticalAlignment="Center" FontFamily="Segoe UI" FontSize="14" FontWeight="Bold"
+                       Foreground="#242D4B">AutoArchive <Run Foreground="#5754D6">Plus</Run></TextBlock>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" Margin="10,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Projects}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -37,29 +54,16 @@
                             CloseMenuCommand="{Binding ClosePeoject, ElementName=dc}"
                             IsSelect="{Binding IsSelect}"
                             ItemClickedCommand="{Binding ItemClicked, ElementName=dc}"
-                            ItemIcon="{Binding Ico}"
-                            ItemIconHeight="21"
-                            ItemIconWidth="21"
-                            ItemName="{Binding Name}"
-                            TypeName="{Binding Name}" />
+                            ItemIcon="{Binding Ico}" ItemName="{Binding Name}"
+                            ItemIconHeight="20" ItemIconWidth="20" TypeName="{Binding Id}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </StackPanel>
-        <StackPanel
-            Grid.Row="1"
-            Width="{Binding ActualWidth, ElementName=root}"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Top">
+        </ScrollViewer>
+        <Border Grid.Row="2" Margin="10,8,10,12" Padding="0,10,0,0" BorderBrush="#E6E8F2" BorderThickness="0,1,0,0">
             <component:NavigationMenuItem
-                x:Name="setting"
-                MaxHeight="33"
-                ItemClickedCommand="{Binding Setting, ElementName=dc}"
-                ItemIcon="../Resources/img/setup.png"
-                ItemIconHeight="21"
-                ItemIconWidth="21"
-                ItemName="{Binding [Setting], Source={x:Static language:LanguageManager.Instance}}"
-                TypeName="setting" />
-        </StackPanel>
+                x:Name="setting" ItemClickedCommand="{Binding Setting, ElementName=dc}"
+                ItemName="{Binding [Setting], Source={x:Static language:LanguageManager.Instance}}" TypeName="setting" />
+        </Border>
     </Grid>
 </UserControl>

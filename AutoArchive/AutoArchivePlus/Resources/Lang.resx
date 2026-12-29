@@ -104,13 +104,13 @@
     <value>启动失败，应用已经启动！</value>
   </data>
   <data name="MainFormTitle" xml:space="preserve">
-    <value>存档自动备份</value>
+    <value>老贼的游戏盒 Plus</value>
   </data>
   <data name="TitleBarDefaultName" xml:space="preserve">
     <value>标题栏</value>
   </data>
   <data name="CloseAppConfirmation" xml:space="preserve">
-    <value>是否确认退出程序？</value>
+    <value>退出后将停止定时备份并停用快捷键。</value>
   </data>
   <data name="MaximizeBtnName" xml:space="preserve">
     <value>最大化</value>
@@ -125,22 +125,22 @@
     <value>关闭</value>
   </data>
   <data name="OpenSelected" xml:space="preserve">
-    <value>打开选择</value>
+    <value>管理存档</value>
   </data>
   <data name="StartProgramTogether" xml:space="preserve">
-    <value>并启动程序</value>
+    <value>同时启动游戏</value>
   </data>
   <data name="Morning" xml:space="preserve">
-    <value>上午好！</value>
+    <value>上午好</value>
   </data>
   <data name="Noon" xml:space="preserve">
-    <value>中午好！</value>
+    <value>中午好</value>
   </data>
   <data name="Afternoon" xml:space="preserve">
-    <value>下午好！</value>
+    <value>下午好</value>
   </data>
   <data name="Evening" xml:space="preserve">
-    <value>晚上好！</value>
+    <value>晚上好</value>
   </data>
   <data name="Setting" xml:space="preserve">
     <value>设置</value>
@@ -152,55 +152,55 @@
     <value>首页</value>
   </data>
   <data name="ListOfSupported" xml:space="preserve">
-    <value>已支持的列表：</value>
+    <value>我的游戏</value>
   </data>
   <data name="ClickToAddNewGame" xml:space="preserve">
-    <value>点击添加新的游戏</value>
+    <value>添加游戏</value>
   </data>
   <data name="NewProject" xml:space="preserve">
-    <value>新建</value>
+    <value>添加游戏</value>
   </data>
   <data name="GameName" xml:space="preserve">
-    <value>游戏名称:</value>
+    <value>游戏名称</value>
   </data>
   <data name="GameInstallPath" xml:space="preserve">
-    <value>游戏路径:</value>
+    <value>游戏路径</value>
   </data>
   <data name="GameArchivePath" xml:space="preserve">
-    <value>存档路径:</value>
+    <value>存档路径</value>
   </data>
   <data name="GameBackupPath" xml:space="preserve">
-    <value>备份路径:</value>
+    <value>备份路径</value>
   </data>
   <data name="ChooseGamePath" xml:space="preserve">
-    <value>选择游戏路径</value>
+    <value>选择程序</value>
   </data>
   <data name="ChooseArchivePath" xml:space="preserve">
-    <value>选择存档路径</value>
+    <value>选择文件夹</value>
   </data>
   <data name="ChooseBackupPath" xml:space="preserve">
-    <value>选择备份路径</value>
+    <value>选择文件夹</value>
   </data>
   <data name="SaveProject" xml:space="preserve">
     <value>保存</value>
   </data>
   <data name="DataSavedSuccess" xml:space="preserve">
-    <value>数据保存成功</value>
+    <value>游戏已保存</value>
   </data>
   <data name="ProjectNameCannotEmpty" xml:space="preserve">
-    <value>名称不能为空</value>
+    <value>请输入游戏名称</value>
   </data>
   <data name="ProjectInstallPathCannotEmpty" xml:space="preserve">
-    <value>安装路径不能为空</value>
+    <value>请选择游戏程序</value>
   </data>
   <data name="ChooseDataSourcePath" xml:space="preserve">
-    <value>请选择数据源(存档)路径</value>
+    <value>请选择存档文件夹</value>
   </data>
   <data name="ChooseBackupSavePath" xml:space="preserve">
-    <value>请选择备份路径</value>
+    <value>请选择备份文件夹</value>
   </data>
   <data name="IsRunning" xml:space="preserve">
-    <value>正在运行</value>
+    <value>切回存档页</value>
   </data>
   <data name="OpenProgramPath" xml:space="preserve">
     <value>打开安装路径</value>
@@ -215,34 +215,34 @@
     <value>删除</value>
   </data>
   <data name="DeleteProjectTip" xml:space="preserve">
-    <value>是否确认删除此项目？删除后数据将不可恢复</value>
+    <value>将从游戏列表移除“{0}”并清除备份记录。磁盘上的存档和备份文件都会保留。</value>
   </data>
   <data name="DeleteSuccessTip" xml:space="preserve">
-    <value>删除成功</value>
+    <value>游戏已从列表移除</value>
   </data>
   <data name="CloseProjectTab" xml:space="preserve">
-    <value>关闭</value>
+    <value>关闭标签页</value>
   </data>
   <data name="RemarkTextLabel" xml:space="preserve">
-    <value>备注：</value>
+    <value>备注</value>
   </data>
   <data name="RemarkPlaceholder" xml:space="preserve">
-    <value>输入备注</value>
+    <value>添加备注（可选）</value>
   </data>
   <data name="BackupButtonLabel" xml:space="preserve">
     <value>备份</value>
   </data>
   <data name="TimeIntervalLabel" xml:space="preserve">
-    <value>时间间隔(秒)</value>
+    <value>间隔（秒）</value>
   </data>
   <data name="StartTask" xml:space="preserve">
-    <value>开启定时任务</value>
+    <value>定时备份</value>
   </data>
   <data name="RemarkCol" xml:space="preserve">
     <value>备注</value>
   </data>
   <data name="DateCol" xml:space="preserve">
-    <value>日期</value>
+    <value>备份时间</value>
   </data>
   <data name="PathCol" xml:space="preserve">
     <value>路径</value>
@@ -260,25 +260,34 @@
     <value>删除</value>
   </data>
   <data name="ArchiveRecoverTip" xml:space="preserve">
-    <value>确认使用“{0}”的存档进行恢复？</value>
+    <value>将使用“{0}”覆盖当前存档中的同名文件。请先退出游戏并备份当前进度。</value>
+  </data>
+  <data name="BackupInsideSaveTip" xml:space="preserve">
+    <value>请将备份路径改到存档目录之外。</value>
+  </data>
+  <data name="BackupFailedTip" xml:space="preserve">
+    <value>备份失败，请检查存档是否存在、文件占用和写入权限。</value>
+  </data>
+  <data name="ArchiveRecoverFailedTip" xml:space="preserve">
+    <value>恢复未完成，请检查备份文件、文件占用和写入权限。</value>
   </data>
   <data name="ArchiveRecoverSuccessTip" xml:space="preserve">
-    <value>存档恢复成功！</value>
+    <value>已恢复存档</value>
   </data>
   <data name="DeleteBackupTip" xml:space="preserve">
-    <value>确认删除“{0}”的备份吗？</value>
+    <value>将永久删除“{0}”的备份文件和记录。此操作无法撤销。</value>
   </data>
   <data name="DeleteBackupSuccessTip" xml:space="preserve">
-    <value>删除备份成功！</value>
+    <value>备份已删除</value>
   </data>
   <data name="OpenPathTip" xml:space="preserve">
     <value>单击打开路径</value>
   </data>
   <data name="AutomaticallyCheckStartProgram" xml:space="preserve">
-    <value>自动勾选“并启动程序”</value>
+    <value>默认勾选游戏库中的“同时启动游戏”。</value>
   </data>
   <data name="AlwaysAskWhenExits" xml:space="preserve">
-    <value>程序退出时总是询问</value>
+    <value>退出前询问</value>
   </data>
   <data name="General" xml:space="preserve">
     <value>常规</value>
@@ -296,19 +305,19 @@
     <value>显示窗口阴影</value>
   </data>
   <data name="SettingRestartTip" xml:space="preserve">
-    <value>设置已经更新，是否重启程序?</value>
+    <value>设置已保存。重启后生效，是否立即重启？</value>
   </data>
   <data name="ShowEffectShadowHelpInfo" xml:space="preserve">
-    <value>显示主窗口的阴影会占用大量GPU，根据需要选择开启</value>
+    <value>窗口阴影会增加 GPU 占用。</value>
   </data>
   <data name="InputOrSelect" xml:space="preserve">
-    <value>输入或选择</value>
+    <value>输入游戏名称或选择已安装的 Steam 游戏</value>
   </data>
   <data name="RunnableProgram" xml:space="preserve">
-    <value>可运行程序</value>
+    <value>可执行文件</value>
   </data>
   <data name="GameInstallPathNotExistTip" xml:space="preserve">
-    <value>游戏路径错误：路径不存在</value>
+    <value>找不到游戏程序，请检查路径</value>
   </data>
   <data name="GameArchivePathHelpInfoTip" xml:space="preserve">
     <value>不知道存档路径?点击查看</value>
@@ -320,25 +329,25 @@
     <value>开启快捷备份</value>
   </data>
   <data name="ShortcutKeyTip" xml:space="preserve">
-    <value>快捷按键：</value>
+    <value>快捷键</value>
   </data>
   <data name="QuickBackupRemark" xml:space="preserve">
     <value>快捷备份</value>
   </data>
   <data name="UpdateGameInfoLibary" xml:space="preserve">
-    <value>更新游戏信息库</value>
+    <value>更新本地规则</value>
   </data>
   <data name="UpdateGameInfoLibaryToolTip" xml:space="preserve">
-    <value>当游戏安装路径无法自动填充或者填充错误时，点此进行更新修复</value>
+    <value>从 GitHub 更新 GamesSaveDirectory.json</value>
   </data>
   <data name="UpdateGameInfoLiabaryTip" xml:space="preserve">
-    <value>即将更新游戏信息库，是否继续？</value>
+    <value>将从 GitHub 下载并覆盖 GamesSaveDirectory.json。已保存的游戏路径保持不变。</value>
   </data>
   <data name="AutoBackupRemark" xml:space="preserve">
     <value>自动备份</value>
   </data>
   <data name="RightClickToSeeMore" xml:space="preserve">
-    <value>右键查看更多</value>
+    <value>右键查看路径、编辑或删除</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>编辑</value>
@@ -347,15 +356,150 @@
     <value>预料之外的错误</value>
   </data>
   <data name="VersionCheckTip" xml:space="preserve">
-    <value>点击下载新版本</value>
+    <value>检查新版本</value>
   </data>
   <data name="NoUpdatesAvailable" xml:space="preserve">
-    <value>软件暂无更新</value>
+    <value>当前已是最新版本</value>
   </data>
   <data name="UpdateCheck" xml:space="preserve">
     <value>检查更新</value>
   </data>
   <data name="UpdateCheckFail" xml:space="preserve">
-    <value>检查更新失败</value>
+    <value>检查更新失败，请稍后重试。</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="EditProject" xml:space="preserve">
+    <value>编辑游戏</value>
+  </data>
+  <data name="FindSaveFolder" xml:space="preserve">
+    <value>查找存档位置</value>
+  </data>
+  <data name="GameExeHint" xml:space="preserve">
+    <value>选择或粘贴游戏程序路径（.exe）</value>
+  </data>
+  <data name="GameSaveHint" xml:space="preserve">
+    <value>选择游戏写入存档的文件夹</value>
+  </data>
+  <data name="BackupFolderHint" xml:space="preserve">
+    <value>备份文件夹需位于存档文件夹之外</value>
+  </data>
+  <data name="ShortcutKeyHelp" xml:space="preserve">
+    <value>选中输入框后，按下要使用的快捷键。</value>
+  </data>
+  <data name="BackupHistory" xml:space="preserve">
+    <value>备份记录</value>
+  </data>
+  <data name="NoBackupHistory" xml:space="preserve">
+    <value>还没有备份记录</value>
+  </data>
+  <data name="FirstBackupHint" xml:space="preserve">
+    <value>点击“备份”保存当前游戏进度。</value>
+  </data>
+  <data name="BackupSaved" xml:space="preserve">
+    <value>备份已保存</value>
+  </data>
+  <data name="DeleteGame" xml:space="preserve">
+    <value>移除游戏</value>
+  </data>
+  <data name="DeleteBackup" xml:space="preserve">
+    <value>删除备份</value>
+  </data>
+  <data name="RestoreBackup" xml:space="preserve">
+    <value>恢复存档</value>
+  </data>
+  <data name="GameInfoUpdated" xml:space="preserve">
+    <value>已更新本地规则。立即重启以加载新路径？</value>
+  </data>
+  <data name="GameInfoFailed" xml:space="preserve">
+    <value>无法更新游戏信息库，请检查网络连接和文件权限。</value>
+  </data>
+  <data name="GameOpenError" xml:space="preserve">
+    <value>游戏启动失败，请检查游戏路径。</value>
+  </data>
+  <data name="CardHint" xml:space="preserve">
+    <value>双击打开，右键管理游戏和路径。</value>
+  </data>
+  <data name="LibraryNavigation" xml:space="preserve">
+    <value>工作区</value>
+  </data>
+  <data name="GameLibrary" xml:space="preserve">
+    <value>游戏库</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="GameInfoTitle" xml:space="preserve">
+    <value>游戏信息库</value>
+  </data>
+  <data name="Restart" xml:space="preserve">
+    <value>立即重启</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="NoGames" xml:space="preserve">
+    <value>添加你的第一款游戏</value>
+  </data>
+  <data name="FirstGameHint" xml:space="preserve">
+    <value>从 Steam 已安装的游戏中选择，或手动指定存档文件夹。</value>
+  </data>
+  <data name="ManualBackup" xml:space="preserve">
+    <value>手动备份</value>
+  </data>
+  <data name="NextBackup" xml:space="preserve">
+    <value>距下次备份</value>
+  </data>
+  <data name="LaunchGameOption" xml:space="preserve">
+    <value>打开时启动游戏</value>
+  </data>
+  <data name="ExitConfirmationHint" xml:space="preserve">
+    <value>关闭窗口时提醒你，自动备份将停止。</value>
+  </data>
+  <data name="ClearShortcut" xml:space="preserve">
+    <value>清除快捷键</value>
+  </data>
+  <data name="SaveFileScope" xml:space="preserve">
+    <value>仅备份匹配的文件　{0}</value>
+  </data>
+  <data name="SaveFolderScope" xml:space="preserve">
+    <value>备份此文件夹及其子文件夹</value>
+  </data>
+  <data name="LocalGameMatch" xml:space="preserve">
+    <value>已从本地规则识别存档目录</value>
+  </data>
+  <data name="LookingUpSaves" xml:space="preserve">
+    <value>正在通过 Ludusavi 查找存档，首次使用会下载清单…</value>
+  </data>
+  <data name="NoSaveMatch" xml:space="preserve">
+    <value>没有找到存档，请先在游戏中保存一次或手动选择目录。</value>
+  </data>
+  <data name="ManifestMatch" xml:space="preserve">
+    <value>已通过 Ludusavi 识别存档</value>
+  </data>
+  <data name="MultipleSaveMatches" xml:space="preserve">
+    <value>Ludusavi 找到多个位置，请在存档路径中选择一个。</value>
+  </data>
+  <data name="SelectSaveMatch" xml:space="preserve">
+    <value>选择匹配的存档目录</value>
+  </data>
+  <data name="ManifestUnavailable" xml:space="preserve">
+    <value>无法读取 Ludusavi 清单，可手动选择路径。</value>
+  </data>
+  <data name="UpdatingManifest" xml:space="preserve">
+    <value>正在更新 Ludusavi 清单…</value>
+  </data>
+  <data name="ManifestUpdated" xml:space="preserve">
+    <value>Ludusavi 清单已是最新，重新选择游戏即可匹配。</value>
+  </data>
+  <data name="ManifestUpdateFailed" xml:space="preserve">
+    <value>更新失败，已保留原有清单。请检查网络连接。</value>
+  </data>
+  <data name="RefreshManifest" xml:space="preserve">
+    <value>更新 Ludusavi</value>
+  </data>
+  <data name="ManifestHelp" xml:space="preserve">
+    <value>从 GitHub 下载 Steam 游戏存档规则，缓存到本机。</value>
   </data>
 </root>

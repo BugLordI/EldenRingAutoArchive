@@ -33,9 +33,8 @@ namespace AutoArchivePlus
 
         public static void Remove(Project project)
         {
-            if (project != null)
+            if (runningList.Remove(project))
             {
-                runningList.Remove(project);
                 foreach (var item in onStopSubscriber)
                 {
                     item.Invoke(project);

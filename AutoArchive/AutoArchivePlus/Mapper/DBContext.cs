@@ -8,6 +8,7 @@
 using AutoArchive.DataBase;
 using AutoArchivePlus.Model;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System.Linq;
 
 namespace AutoArchivePlus.Mapper
@@ -31,9 +32,37 @@ namespace AutoArchivePlus.Mapper
                 .OnDelete(DeleteBehavior.Restrict);
         }
 
+        public string[] GetSavePatterns(string projectId)
+        {
+            var content = Configs.Where(c => c.Type == Constant.SAVE_PATTERNS_TYPE && c.Id == projectId)
+                .Select(c => c.Content).FirstOrDefault();
+            return content == null ? null : JsonConvert.DeserializeObject<string[]>(content);
+        }
+
+        // 与游戏共用项目 ID，旧数据库中没有对应记录的游戏仍按整个目录备份。
+        public void SetSavePatterns(string projectId, string[] patterns)
+        {
+            var config = Configs.FirstOrDefault(c => c.Type == Constant.SAVE_PATTERNS_TYPE && c.Id == projectId);
+            if (patterns == null)
+            {
+                if (config != null)
+                {
+                    Configs.Remove(config);
+                }
+                return;
+            }
+            if (config == null)
+            {
+                config = new Config { Id = projectId, Type = Constant.SAVE_PATTERNS_TYPE };
+                Configs.Add(config);
+            }
+            config.Content = JsonConvert.SerializeObject(patterns);
+        }
+
         public void DeleteProject(string projectId)
         {
             using var transaction = Database.BeginTransaction();
+            Configs.Where(c => c.Type == Constant.SAVE_PATTERNS_TYPE && c.Id == projectId).ExecuteDelete();
             Backups.Where(backup => backup.ProjectId == projectId).ExecuteDelete();
             Projects.Where(project => project.Id == projectId).ExecuteDelete();
             transaction.Commit();

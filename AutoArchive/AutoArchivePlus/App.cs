@@ -30,8 +30,6 @@ namespace AutoArchivePlus
     {
         private const String PRODUCT_NAME = "AUTO_ARCHIVE";
 
-        private static String iconPath = "Icons";
-
         private static MainForm mainForm;
 
         private static AppConfig appSetting = new();
@@ -40,7 +38,10 @@ namespace AutoArchivePlus
 
         public static List<SteamAppInfo> InstalledApps { get; private set; } = new List<SteamAppInfo>();
 
-        public static string ICON_PATH { get => iconPath; }
+        internal static LudusaviManifest Manifest { get; } = new(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AutoArchivePlus"));
+
+        public static string ICON_PATH { get; } = Path.Combine(AppContext.BaseDirectory, "Icons");
 
         public static AppConfig AppSetting { get => appSetting;}
 
@@ -49,11 +50,6 @@ namespace AutoArchivePlus
         [STAThread]
         static void Main(string[] args)
         {
-            iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, iconPath);
-            if (!Directory.Exists(iconPath))
-            {
-                Directory.CreateDirectory(iconPath);
-            }
             LoadInstalledApps();
             SetLanguage(args);
             LoadSetting();

@@ -5,7 +5,7 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
-using AutoArchivePlus.Language;
+using AutoArchivePlus.Model;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -175,7 +175,7 @@ namespace AutoArchivePlus.Component
 
         private void defaultMenu_ContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (TypeName == LanguageManager.Instance["Home"])
+            if (DataContext is not Project project || project.Id == Constant.HOME_PAGE_ID)
             {
                 e.Handled = true;
             }

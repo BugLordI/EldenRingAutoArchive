@@ -1,38 +1,74 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="NavigationFocus" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Border BorderBrush="#7975E6" BorderThickness="1.5" CornerRadius="9" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="Button" x:Key="NavigationBtn">
-        <Setter Property="Background" Value="{x:Null}"/>
-        <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="Cursor" Value="Arrow"/>
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#525D78" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource NavigationFocus}" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Name="border" 
-                            BorderBrush="#FF2F9EF3" 
-                            Background="{TemplateBinding Background}">  
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border CornerRadius="9" Background="{TemplateBinding Background}">
+                        <Grid>
+                            <Border x:Name="indicator" Width="3" Height="16" HorizontalAlignment="Left"
+                                    CornerRadius="1.5" Background="#5754D6" Visibility="Collapsed" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <Setter Property="Background" Value="#EFF0F8" />
+                            <Setter Property="Foreground" Value="#242D4B" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSelect, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <Setter TargetName="indicator" Property="Visibility" Value="Visible" />
+                            <Setter Property="Background" Value="#EAE9FF" />
+                            <Setter Property="Foreground" Value="#514DC9" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </DataTrigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" Value="#E1DFFF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CloseTab" TargetType="Button">
+        <Setter Property="Width" Value="23" />
+        <Setter Property="Height" Value="23" />
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="Foreground" Value="#66738A" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource NavigationFocus}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border CornerRadius="6" Background="{TemplateBinding Background}">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="LightGray"/>
+                <Setter Property="Background" Value="White" />
+                <Setter Property="Foreground" Value="#242D4B" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="#FFEAEAEA"/>
-                <Setter Property="Foreground" Value="LightGray"/>
-                <Setter Property="Opacity" Value="0.5"/>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="#DAD8F8" />
             </Trigger>
         </Style.Triggers>
-    </Style>
-    <Style TargetType="Image" x:Key="NavigationIcon">
-        <Setter Property="Width" Value="21"/>
-        <Setter Property="Height" Value="21"/>
-        <Setter Property="Margin" Value="7,0,0,0"/>
-    </Style>
-    <Style TargetType="TextBlock" x:Key="NavigationText">
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Margin" Value="7,0,0,0"/>
     </Style>
 </ResourceDictionary>

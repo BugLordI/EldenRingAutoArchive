@@ -5,6 +5,7 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
+using AutoArchive.Tools;
 using AutoArchivePlus.Command;
 using AutoArchivePlus.Forms;
 using AutoArchivePlus.Language;
@@ -15,7 +16,6 @@ using SteamTool;
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -40,10 +40,15 @@ namespace AutoArchivePlus.ViewModel
         private String gameArchivePathErrorTip;
 
         private String gameBackupPath;
+        private string gameBackupPathErrorTip;
 
         private ObservableCollection<String> dataList;
 
         private SteamAppInfo selected;
+        private SaveLocation[] candidates = [];
+        private SaveLocation selectedSave;
+        private string detectionMessage;
+        private bool isUpdating;
 
         public ProjectFormViewModel()
         {
@@ -60,10 +65,10 @@ namespace AutoArchivePlus.ViewModel
             }
 
             using DBContext dbContext = new();
-            Project project;
-            if (projectForm.isEditModel)
+            Project project = projectForm.Project;
+            if (project != null)
             {
-                project = dbContext.Projects.Find(projectForm.Tag);
+                dbContext.Projects.Attach(project);
             }
             else
             {
@@ -71,66 +76,133 @@ namespace AutoArchivePlus.ViewModel
                 dbContext.Projects.Add(project);
             }
 
-            project.Name = GameName;
+            if (project.InstallPath != GameInstallPath || !File.Exists(project.ImageLocation))
+            {
+                project.ImageLocation = ProjectIcon.Extract(GameInstallPath, project.Id);
+            }
+            project.Name = GameName.Trim();
             project.InstallPath = GameInstallPath;
             project.ArchivePath = GameArchivePath;
             project.BackupPath = GameBackupPath;
-            project.ImageLocation = extraIcon(GameInstallPath, GameName);
+            dbContext.SetSavePatterns(project.Id, SelectedSave?.Patterns);
             dbContext.SaveChanges();
+            projectForm.Project = project;
             App.GlobalMessage(LanguageManager.Instance["DataSavedSuccess"]);
             projectForm.dataHasChanged = true;
             projectForm.Close();
         });
 
-        public ICommand ProjectSeletionChanged => new ControlCommand(selectedItem =>
+        public ICommand ProjectSeletionChanged => new ControlCommand(async selectedItem =>
         {
-            GameNameErrorTip = String.Empty;
-            GameInstallPath = null;
-            GameArchivePath = null;
-            if (selectedItem is String item)
+            GameNameErrorTip = null;
+            selected = selectedItem is string name ? App.InstalledApps.FirstOrDefault(e => e.Name == name) : null;
+            // 编辑显示名也会取消下拉选中，此时保留已填写的路径。
+            if (selected == null)
             {
-                selected = App.InstalledApps.FirstOrDefault(e => e.Name.Contains(item));
-                if (File.Exists(selected.ExecutablePath))
+                DetectionMessage = null;
+                return;
+            }
+
+            var app = selected;
+            GameInstallPath = File.Exists(app.ExecutablePath) ? Path.GetFullPath(app.ExecutablePath) : null;
+            Candidates = [];
+            SelectedSave = Directory.Exists(app.ArchivePath) ? new SaveLocation(Path.GetFullPath(app.ArchivePath)) : null;
+            var localFolder = GameArchivePath;
+            if (GameInstallPath != null && localFolder != null)
+            {
+                DetectionMessage = LanguageManager.Instance["LocalGameMatch"];
+                return;
+            }
+
+            DetectionMessage = LanguageManager.Instance["LookingUpSaves"];
+            try
+            {
+                var match = await App.Manifest.FindAsync(app);
+                // 下载期间可以切换游戏或手动填写路径。
+                if (selected != app)
                 {
-                    GameInstallPath = new FileInfo(selected.ExecutablePath).FullName;
+                    return;
                 }
-                if (Directory.Exists(selected.ArchivePath))
+                GameInstallPath ??= match.Executable;
+                if (GameArchivePath != null)
                 {
-                    GameArchivePath = new DirectoryInfo(selected.ArchivePath).FullName;
+                    DetectionMessage = GameArchivePath == localFolder ? LanguageManager.Instance["LocalGameMatch"] : null;
+                    return;
+                }
+                Candidates = match.Saves;
+                if (Candidates.Length == 1)
+                {
+                    SelectedSave = Candidates[0];
+                }
+                DetectionMessage = LanguageManager.Instance[Candidates.Length switch
+                {
+                    0 => "NoSaveMatch",
+                    1 => "ManifestMatch",
+                    _ => "MultipleSaveMatches"
+                }];
+            }
+            catch (Exception)
+            {
+                if (selected == app)
+                {
+                    DetectionMessage = LanguageManager.Instance["ManifestUnavailable"];
                 }
             }
         });
 
-        public ICommand UpdateGameInfoLibary => new ControlCommand(_ =>
+        public ICommand RefreshManifest => new ControlCommand(async _ =>
         {
-            MessageBoxResult ret = MessageBox.Show(LanguageManager.Instance["UpdateGameInfoLiabaryTip"], LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (ret == MessageBoxResult.Yes)
+            IsUpdating = true;
+            DetectionMessage = LanguageManager.Instance["UpdatingManifest"];
+            try
             {
-                NetWorkTool.CrawlInformation("https://raw.githubusercontent.com/BugLordI/EldenRingAutoArchive/master/AutoArchive/SteamTool/GamesSaveDirectory.json"
-                    , content =>
-                    {
-                        Steam.SaveGameInfos(content);
-                        var result = MessageBox.Show(LanguageManager.Instance["SettingRestartTip"],
-               LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-                        if (result == MessageBoxResult.Yes)
-                        {
-                            Process.Start(Process.GetCurrentProcess().MainModule.FileName);
-                            Application.Current.Shutdown();
-                        }
-                    });
+                await App.Manifest.LoadAsync(true);
+                DetectionMessage = LanguageManager.Instance["ManifestUpdated"];
+            }
+            catch (Exception)
+            {
+                DetectionMessage = LanguageManager.Instance["ManifestUpdateFailed"];
+            }
+            finally
+            {
+                IsUpdating = false;
             }
         });
 
+        public ICommand UpdateGameInfoLibary => new ControlCommand(async _ =>
+        {
+            if (!ConfirmDialog.Ask("UpdateGameInfoLibary", LanguageManager.Instance["UpdateGameInfoLiabaryTip"]))
+            {
+                return;
+            }
+
+            const string url = "https://raw.githubusercontent.com/BugLordI/EldenRingAutoArchive/master/AutoArchive/SteamTool/GamesSaveDirectory.json";
+            try
+            {
+                Steam.SaveGameInfos(await NetWorkTool.GetWebPageContent(url));
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(LanguageManager.Instance["GameInfoFailed"], LanguageManager.Instance["GameInfoTitle"],
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (ConfirmDialog.Ask("Restart", LanguageManager.Instance["GameInfoUpdated"]))
+            {
+                Process.Start(Environment.ProcessPath);
+                Application.Current.Shutdown();
+            }
+        });
 
         public ICommand ChooseGamePath => new ControlCommand(obj =>
         {
             Window window = obj as Window;
-            System.Windows.Forms.OpenFileDialog openFileDialog = new System.Windows.Forms.OpenFileDialog();
+            using var openFileDialog = new System.Windows.Forms.OpenFileDialog();
             openFileDialog.Filter = $"{LanguageManager.Instance["RunnableProgram"]}|*.exe";
             if (selected != null)
             {
                 openFileDialog.InitialDirectory = new DirectoryInfo(selected.Installdir).FullName;
-                openFileDialog.FileName = new FileInfo(selected.ExecutablePath).Name;
+                openFileDialog.FileName = File.Exists(selected.ExecutablePath) ? Path.GetFileName(selected.ExecutablePath) : null;
             }
             var result = openFileDialog.ShowDialog(window.GetIWin32Window());
             if (result == System.Windows.Forms.DialogResult.OK)
@@ -142,22 +214,21 @@ namespace AutoArchivePlus.ViewModel
         public ICommand ChooseArchivePath => new ControlCommand(obj =>
         {
             Window window = obj as Window;
-            System.Windows.Forms.FolderBrowserDialog folderBrowser = new System.Windows.Forms.FolderBrowserDialog();
-            if (selected != null && selected.ArchivePath != null)
-            {
-                folderBrowser.SelectedPath = new DirectoryInfo(selected.ArchivePath).FullName;
-            }
+            using var folderBrowser = new System.Windows.Forms.FolderBrowserDialog();
+            folderBrowser.SelectedPath = GameArchivePath ?? selected?.ArchivePath ?? selected?.Installdir ?? string.Empty;
             var result = folderBrowser.ShowDialog(window.GetIWin32Window());
             if (result == System.Windows.Forms.DialogResult.OK)
             {
-                GameArchivePath = folderBrowser.SelectedPath;
+                Candidates = [];
+                SelectedSave = new SaveLocation(folderBrowser.SelectedPath);
+                DetectionMessage = null;
             }
         });
 
         public ICommand ChooseBackupPath => new ControlCommand(obj =>
         {
             Window window = obj as Window;
-            System.Windows.Forms.FolderBrowserDialog folderBrowser = new System.Windows.Forms.FolderBrowserDialog();
+            using var folderBrowser = new System.Windows.Forms.FolderBrowserDialog();
             var result = folderBrowser.ShowDialog(window.GetIWin32Window());
             if (result == System.Windows.Forms.DialogResult.OK)
             {
@@ -177,7 +248,7 @@ namespace AutoArchivePlus.ViewModel
                 else if (textBox.Name == "gameInstallPath")
                 {
                     GameInstallPathErrorTip = String.Empty;
-                    if (!File.Exists(textBox.Text))
+                    if (!File.Exists(textBox.Text.Trim().Trim('"')))
                     {
                         GameInstallPathErrorTip = LanguageManager.Instance["GameInstallPathNotExistTip"];
                     }
@@ -209,52 +280,93 @@ namespace AutoArchivePlus.ViewModel
 
         #endregion
 
-        private String extraIcon(String installPath, String name)
-        {
-            if (installPath == null || !File.Exists(installPath))
-                return null;
-            Icon icon = IconUtilities.ExtractIcon(installPath, IconSize.Jumbo);
-            String iconLocation = App.ICON_PATH + $"\\{name}.Png";
-            if (File.Exists(iconLocation))
-            {
-                File.Delete(iconLocation);
-            }
-            Bitmap originalImage = icon.ToBitmap();
-            Bitmap resizedImage = new Bitmap(100, 100);
-            using (Graphics graphics = Graphics.FromImage(resizedImage))
-            {
-                graphics.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
-                graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-                //resizedImage.SetResolution(300, 300);
-                graphics.DrawImage(originalImage, 0, 0, 100, 100);
-            }
-            resizedImage.Save(iconLocation, System.Drawing.Imaging.ImageFormat.Png);
-            return iconLocation;
-        }
-
         private bool dataCheck()
         {
             bool result = true;
-            if (string.IsNullOrEmpty(gameName))
+            if (string.IsNullOrWhiteSpace(gameName))
             {
                 GameNameErrorTip = LanguageManager.Instance["ProjectNameCannotEmpty"];
                 result = false;
             }
+            gameInstallPath = gameInstallPath?.Trim().Trim('"');
             if (string.IsNullOrEmpty(gameInstallPath))
             {
                 GameInstallPathErrorTip = LanguageManager.Instance["ProjectInstallPathCannotEmpty"];
                 result = false;
             }
-            if (string.IsNullOrEmpty(gameArchivePath))
+            if (string.IsNullOrWhiteSpace(gameArchivePath))
             {
                 GameArchivePathErrorTip = LanguageManager.Instance["ChooseDataSourcePath"];
+                result = false;
+            }
+            if (string.IsNullOrWhiteSpace(gameBackupPath))
+            {
+                GameBackupPathErrorTip = LanguageManager.Instance["ChooseBackupSavePath"];
+                result = false;
+            }
+            else if (result && FileUtil.IsInsideSaveFolder(gameArchivePath, gameBackupPath))
+            {
+                GameBackupPathErrorTip = LanguageManager.Instance["BackupInsideSaveTip"];
                 result = false;
             }
             return result;
         }
 
         #region Propertites
+
+        public SaveLocation[] Candidates
+        {
+            get => candidates;
+            private set
+            {
+                candidates = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasCandidates));
+            }
+        }
+
+        public bool HasCandidates => Candidates.Length > 1;
+
+        public SaveLocation SelectedSave
+        {
+            get => selectedSave;
+            set
+            {
+                selectedSave = value;
+                GameArchivePath = value?.Folder;
+                GameArchivePathErrorTip = null;
+                if (value != null && HasCandidates)
+                {
+                    DetectionMessage = LanguageManager.Instance["ManifestMatch"];
+                }
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SaveScope));
+            }
+        }
+
+        public string SaveScope => SelectedSave?.Patterns is { } patterns
+            ? string.Format(LanguageManager.Instance["SaveFileScope"], string.Join(", ", patterns))
+            : SelectedSave == null ? null : LanguageManager.Instance["SaveFolderScope"];
+
+        public string DetectionMessage
+        {
+            get => detectionMessage;
+            set
+            {
+                detectionMessage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool IsUpdating
+        {
+            get => isUpdating;
+            set
+            {
+                isUpdating = value;
+                OnPropertyChanged();
+            }
+        }
 
         public String GameName
         {
@@ -265,6 +377,7 @@ namespace AutoArchivePlus.ViewModel
             set
             {
                 gameName = value;
+                GameNameErrorTip = null;
                 OnPropertyChanged();
             }
         }
@@ -274,17 +387,18 @@ namespace AutoArchivePlus.ViewModel
             get => gameInstallPath;
             set
             {
-                gameInstallPath = value; 
+                gameInstallPath = value;
                 OnPropertyChanged();
             }
         }
 
         public string GameArchivePath
         {
-            get => gameArchivePath; 
+            get => gameArchivePath;
             set
             {
-                gameArchivePath = value; 
+                gameArchivePath = value;
+                GameBackupPathErrorTip = null;
                 OnPropertyChanged();
             }
         }
@@ -294,7 +408,18 @@ namespace AutoArchivePlus.ViewModel
             get => gameBackupPath;
             set
             {
-                gameBackupPath = value; 
+                gameBackupPath = value;
+                GameBackupPathErrorTip = null;
+                OnPropertyChanged();
+            }
+        }
+
+        public string GameBackupPathErrorTip
+        {
+            get => gameBackupPathErrorTip;
+            set
+            {
+                gameBackupPathErrorTip = value;
                 OnPropertyChanged();
             }
         }

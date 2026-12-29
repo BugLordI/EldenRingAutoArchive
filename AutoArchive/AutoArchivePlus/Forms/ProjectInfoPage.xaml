@@ -4,254 +4,449 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="clr-namespace:AutoArchivePlus.Converter"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:forms="clr-namespace:AutoArchivePlus.Forms"
     xmlns:hc="https://handyorg.github.io/handycontrol"
     xmlns:language="clr-namespace:AutoArchivePlus.Language"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="self"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
-    Loaded="self_Loaded"
+    d:DesignHeight="580"
+    d:DesignWidth="840"
+    FontFamily="Microsoft YaHei UI"
+    FontSize="13"
+    Foreground="#242D4B"
+    UseLayoutRounding="True"
     mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
-            <converter:LongTimeDateConvert x:Key="pconvert" />
-            <converter:InverseBooleanConvert x:Key="boolConvert" />
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
-                <ResourceDictionary Source="../Resources/Styles/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <converter:LongTimeDateConvert x:Key="pconvert" />
+            <BooleanToVisibilityConverter x:Key="taskVisibility" />
+            <converter:InverseBooleanConvert x:Key="boolConvert" />
+            <Style x:Key="LabelText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#66738A" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="ActionButton" TargetType="Button">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Foreground" Value="#5754D6" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#EEEDFF" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#7774E5" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="#E2E0FA" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.55" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="BackupButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                <Setter Property="Height" Value="38" />
+                <Setter Property="MinWidth" Value="92" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="Background" Value="#5754D6" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#4845C1" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#B8B5F8" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="#3734A7" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="DeleteButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                <Setter Property="Foreground" Value="#C03F57" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#FDEFF2" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#C03F57" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="#FCE2E8" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="FolderLink" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                <Setter Property="Height" Value="24" />
+                <Setter Property="Padding" Value="6,0" />
+                <Setter Property="Margin" Value="4,0,0,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Path Width="14" Height="12" Margin="0,0,7,0" VerticalAlignment="Center"
+                                      Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 H15"
+                                      Stretch="Uniform" Stroke="#5754D6" StrokeLineJoin="Round" StrokeThickness="1.2" />
+                                <TextBlock VerticalAlignment="Center" Foreground="#464F72"
+                                           Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="RecordText" TargetType="TextBlock">
+                <Setter Property="Margin" Value="16,0,6,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Style>
+            <Style x:Key="PanelHeading" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="#242D4B" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="ScheduleSwitch" TargetType="CheckBox">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="#242D4B" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="CheckBox">
+                            <DockPanel Background="Transparent">
+                                <Border x:Name="focus" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                        BorderBrush="Transparent" BorderThickness="1" CornerRadius="14" Padding="2">
+                                    <Border x:Name="track" Background="#9FAAC0" Width="38" Height="22" CornerRadius="11">
+                                        <Ellipse x:Name="knob" Width="16" Height="16" Fill="White"
+                                                 Margin="3,0" HorizontalAlignment="Left" />
+                                    </Border>
+                                </Border>
+                                <Path Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Stretch="Uniform"
+                                      Data="M10,1 A9,9 0 1 1 9.99,1 M10,5 V10 L13.5,12"
+                                      Stroke="#088275" StrokeThickness="1.65" StrokeLineJoin="Round" StrokeEndLineCap="Round" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="track" Property="Background" Value="#088275" />
+                                    <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="focus" Property="BorderBrush" Value="#8BCBC1" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="focus" Property="BorderBrush" Value="#5754D6" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="133" />
-            <RowDefinition />
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0" VerticalAlignment="Top">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.5*" />
-                <ColumnDefinition Width="0.5*" />
-            </Grid.ColumnDefinitions>
-            <Border
-                x:Name="projectInfoPanel"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                BorderBrush="#4C409EFF"
-                BorderThickness="0">
-                <StackPanel
-                    Height="130"
-                    HorizontalAlignment="Center"
-                    Orientation="Horizontal">
-                    <hc:WaveProgressBar
-                        x:Name="progress"
-                        Width="79"
-                        Height="79"
-                        Margin="5,0,5,0"
-                        ShowText="False"
-                        Value="0">
-                        <hc:WaveProgressBar.WaveFill>
-                            <SolidColorBrush Opacity="0.60" Color="#e25822" />
-                        </hc:WaveProgressBar.WaveFill>
-                        <hc:WaveProgressBar.Background>
-                            <ImageBrush ImageSource="{Binding ProjectIcon, ElementName=self}" />
-                        </hc:WaveProgressBar.Background>
-                    </hc:WaveProgressBar>
-                    <StackPanel Height="66">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock
-                                Width="60"
-                                VerticalAlignment="Center"
-                                Text="{Binding [GameName], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                            <TextBlock
-                                x:Name="projectName"
-                                MaxWidth="300"
-                                Margin="3"
-                                VerticalAlignment="Center"
-                                FontSize="13"
-                                Text="{Binding ElementName=self, Path=ProjectName}"
-                                TextTrimming="CharacterEllipsis"
-                                ToolTip="{Binding Text, ElementName=projectName}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock
-                                Width="60"
-                                VerticalAlignment="Center"
-                                Cursor="Hand"
-                                Foreground="#409EFF"
-                                MouseUp="openPath_MouseUp"
-                                Tag="{Binding ElementName=self, Path=BackupPath}"
-                                ToolTip="{Binding [OpenPathTip], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}">
-                                <Underline>
-                                    <Run Text="{Binding [GameBackupPath], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                                </Underline>
-                            </TextBlock>
-                            <TextBlock
-                                x:Name="backupPath"
-                                MaxWidth="300"
-                                Margin="3"
-                                VerticalAlignment="Center"
-                                FontSize="12"
-                                FontStyle="Italic"
-                                MouseEnter="onMouseEnter"
-                                MouseLeave="onMouseLeave"
-                                Text="{Binding ElementName=self, Path=BackupPath}"
-                                TextTrimming="CharacterEllipsis"
-                                ToolTip="{Binding Text, ElementName=backupPath}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock
-                                Width="60"
-                                VerticalAlignment="Center"
-                                Cursor="Hand"
-                                Foreground="#409EFF"
-                                MouseUp="openPath_MouseUp"
-                                Tag="{Binding ElementName=self, Path=ArchivePath}"
-                                ToolTip="{Binding [OpenPathTip], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}">
-                                <Underline>
-                                    <Run Text="{Binding [GameArchivePath], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                                </Underline>
-                            </TextBlock>
-                            <TextBlock
-                                x:Name="archivePath"
-                                MaxWidth="300"
-                                Margin="3"
-                                VerticalAlignment="Center"
-                                FontSize="12"
-                                FontStyle="Italic"
-                                MouseEnter="onMouseEnter"
-                                MouseLeave="onMouseLeave"
-                                Text="{Binding ElementName=self, Path=ArchivePath}"
-                                TextTrimming="CharacterEllipsis"
-                                ToolTip="{Binding Text, ElementName=archivePath}" />
-                        </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-        <StackPanel x:Name="backupInfoPanel" Grid.Row="1" SizeChanged="backupInfoPanel_SizeChanged">
-            <Grid>
+    <Border Background="#F6F7FC" Padding="24,4,24,18">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="32" />
-                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <DockPanel Margin="5,0,5,0">
-                    <hc:TextBox
-                        x:Name="remarkTxt"
-                        Width="253"
-                        Height="22"
-                        Margin="5,0,0,0"
-                        hc:InfoElement.Title="{Binding [RemarkTextLabel], Source={x:Static language:LanguageManager.Instance}}"
-                        hc:TitleElement.TitlePlacement="Left"
-                        Text="{Binding [RemarkPlaceholder], Source={x:Static language:LanguageManager.Instance}, Mode=OneTime}" />
-                    <Button
-                        Height="28"
-                        Margin="5,0,0,0"
-                        Command="{Binding BackupButtonCommand, ElementName=self}"
-                        CommandParameter="{Binding Text, ElementName=remarkTxt}"
-                        Content="{Binding [BackupButtonLabel], Source={x:Static language:LanguageManager.Instance}}"
-                        Style="{StaticResource ButtonPrimary}" />
-                    <DockPanel HorizontalAlignment="Right">
-                        <hc:TextBox
-                            IsEnabled="{Binding ElementName=startScheduledTask,Path=IsChecked,Converter={StaticResource boolConvert}}"
-                            x:Name="intervalText"
-                            Width="120"
-                            Height="22"
-                            Margin="5,0,0,0"
-                            hc:InfoElement.Title="{Binding [TimeIntervalLabel], Source={x:Static language:LanguageManager.Instance}}"
-                            hc:TitleElement.TitlePlacement="Left"
-                            Text="180" />
-                        <CheckBox
-                            x:Name="startScheduledTask"
-                            Margin="9,0,0,0"
-                            Checked="scheduledTask_Checked"
-                            Content="{Binding [StartTask], Source={x:Static language:LanguageManager.Instance}}"
-                            Unchecked="scheduledTask_UnChecked" />
-                    </DockPanel>
-                </DockPanel>
-                <DataGrid
-                    x:Name="dg"
-                    Grid.Row="1"
-                    Margin="0,5,0,0"
-                    AutoGenerateColumns="False"
-                    EnableColumnVirtualization="True"
-                    GridLinesVisibility="None"
-                    IsReadOnly="True"
-                    IsTextSearchEnabled="True"
-                    ItemsSource="{Binding Backups}"
-                    RowHeight="32"
-                    RowStyle="{StaticResource CommonDataGridRow}"
-                    SelectionMode="Single">
-                    <DataGrid.ColumnHeaderStyle>
-                        <Style TargetType="{x:Type DataGridColumnHeader}">
-                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                            <Setter Property="Height" Value="32" />
-                            <Setter Property="Background" Value="Gainsboro" />
-                        </Style>
-                    </DataGrid.ColumnHeaderStyle>
-                    <DataGrid.Columns>
-                        <DataGridTextColumn
-                            Width="1*"
-                            Binding="{Binding Remark}"
-                            CellStyle="{StaticResource DataGridTextCellWithTooltip}"
-                            Header="{Binding [RemarkCol], Source={x:Static language:LanguageManager.Instance}}" />
-                        <DataGridTextColumn
-                            Width="1*"
-                            Binding="{Binding DateTimeStamp, Converter={StaticResource pconvert}}"
-                            CellStyle="{StaticResource DataGridTextCellWithTooltip}"
-                            Header="{Binding [DateCol], Source={x:Static language:LanguageManager.Instance}}" />
-                        <DataGridTextColumn
-                            Width="1*"
-                            Binding="{Binding Path}"
-                            CellStyle="{StaticResource DataGridTextCellWithTooltip}"
-                            Header="{Binding [PathCol], Source={x:Static language:LanguageManager.Instance}}" />
-                        <DataGridTemplateColumn
-                            Width="1*"
-                            CellStyle="{StaticResource CommonDataGridCell}"
-                            Header="{Binding [OpCol], Source={x:Static language:LanguageManager.Instance}}">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                        <hc:Divider Orientation="Vertical" />
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            Cursor="Hand"
-                                            Foreground="Green"
-                                            MouseEnter="OpButton_MouseEnter"
-                                            MouseLeave="OpButton_MouseLeave"
-                                            MouseLeftButtonDown="recoverBtn_MouseLeftButtonDown"
-                                            Tag="{Binding}"
-                                            Text="{Binding [RecoverAction], Source={x:Static language:LanguageManager.Instance}}"
-                                            TextAlignment="Center" />
-                                        <hc:Divider Orientation="Vertical" />
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            Cursor="Hand"
-                                            Foreground="#409EFF"
-                                            MouseEnter="OpButton_MouseEnter"
-                                            MouseLeave="OpButton_MouseLeave"
-                                            MouseLeftButtonDown="openPathBtn_MouseLeftButtonDown"
-                                            Tag="{Binding}"
-                                            Text="{Binding [OpenPathAction], Source={x:Static language:LanguageManager.Instance}}"
-                                            TextAlignment="Center" />
-                                        <hc:Divider Orientation="Vertical" />
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            Cursor="Hand"
-                                            Foreground="Red"
-                                            MouseEnter="OpButton_MouseEnter"
-                                            MouseLeave="OpButton_MouseLeave"
-                                            MouseLeftButtonDown="deleteBtn_MouseLeftButtonDown"
-                                            Tag="{Binding}"
-                                            Text="{Binding [DelateAction], Source={x:Static language:LanguageManager.Instance}}"
-                                            TextAlignment="Center" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+                <Border Grid.RowSpan="3" Width="80" Height="80" Margin="0,0,18,0" CornerRadius="20">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#E6E3FF" Offset="0" />
+                            <GradientStop Color="#E0F3F5" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Image Width="60" Height="60" RenderOptions.BitmapScalingMode="HighQuality"
+                           Source="{Binding ProjectIcon, ElementName=self}" />
+                </Border>
+                <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,4"
+                           FontSize="22" FontWeight="SemiBold" Foreground="#242D4B"
+                           Text="{Binding ProjectName, ElementName=self}" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource LabelText}"
+                           Text="{Binding [GameArchivePath], Source={x:Static language:LanguageManager.Instance}}" />
+                <Button Grid.Row="1" Grid.Column="2" Click="openPath_Click" Style="{StaticResource FolderLink}"
+                        AutomationProperties.Name="{Binding [OpenArchivePath], Source={x:Static language:LanguageManager.Instance}}"
+                        Content="{Binding ArchivePath, ElementName=self}" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource LabelText}"
+                           Text="{Binding [GameBackupPath], Source={x:Static language:LanguageManager.Instance}}" />
+                <Button Grid.Row="2" Grid.Column="2" Click="openPath_Click" Style="{StaticResource FolderLink}"
+                        AutomationProperties.Name="{Binding [OpenBackupPath], Source={x:Static language:LanguageManager.Instance}}"
+                        Content="{Binding BackupPath, ElementName=self}" />
             </Grid>
-        </StackPanel>
-    </Grid>
+            <Border Grid.Row="1" CornerRadius="16" Padding="20,14,20,18">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.18">
+                        <GradientStop Color="#EAE8FE" Offset="0" />
+                        <GradientStop Color="#EFEEFF" Offset="0.48" />
+                        <GradientStop Color="#E1F5F1" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="258" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="28" />
+                        <RowDefinition Height="10" />
+                        <RowDefinition Height="38" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Stretch="Uniform"
+                              Data="M2,3 Q2,2 3,2 H14 L18,6 V17 Q18,18 17,18 H3 Q2,18 2,17 Z M6,2 V8 H13 V2 M6,18 V12 H14 V18"
+                              Stroke="#5754D6" StrokeThickness="1.65" StrokeLineJoin="Round" />
+                        <TextBlock Style="{StaticResource PanelHeading}"
+                                   Text="{Binding [ManualBackup], Source={x:Static language:LanguageManager.Instance}}" />
+                    </StackPanel>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <hc:TextBox x:Name="remarkTxt" Height="38" FontSize="13" Padding="11,0"
+                                    VerticalContentAlignment="Center" hc:BorderElement.CornerRadius="8"
+                                    BorderBrush="#DCDBF3" Foreground="#242D4B"
+                                    hc:InfoElement.Placeholder="{Binding [RemarkPlaceholder], Source={x:Static language:LanguageManager.Instance}}"
+                                    AutomationProperties.Name="{Binding [RemarkCol], Source={x:Static language:LanguageManager.Instance}}" />
+                        <Button Grid.Column="1" Margin="10,0,0,0" Style="{StaticResource BackupButton}"
+                                Command="{Binding BackupButtonCommand, ElementName=self}"
+                                CommandParameter="{Binding Text, ElementName=remarkTxt}"
+                                Content="{Binding [BackupButtonLabel], Source={x:Static language:LanguageManager.Instance}}" />
+                    </Grid>
+                    <Border Grid.Column="1" Grid.RowSpan="3" Width="1" Margin="20,3" Background="#D4DEEB" />
+                    <CheckBox x:Name="startScheduledTask" Grid.Column="2" Style="{StaticResource ScheduleSwitch}"
+                              Checked="scheduledTask_Checked" Unchecked="scheduledTask_UnChecked"
+                              Content="{Binding [StartTask], Source={x:Static language:LanguageManager.Instance}}" />
+                    <Grid Grid.Column="2" Grid.Row="2">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=startScheduledTask}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <TextBlock Style="{StaticResource LabelText}"
+                                   Text="{Binding [TimeIntervalLabel], Source={x:Static language:LanguageManager.Instance}}" />
+                        <hc:TextBox x:Name="intervalText" Width="102" Height="38" HorizontalAlignment="Right"
+                                    Text="180" TextAlignment="Center" VerticalContentAlignment="Center"
+                                    BorderBrush="#CFDFEA" Foreground="#242D4B" FontSize="14" hc:BorderElement.CornerRadius="8"
+                                    AutomationProperties.Name="{Binding [TimeIntervalLabel], Source={x:Static language:LanguageManager.Instance}}"
+                                    IsEnabled="{Binding IsChecked, ElementName=startScheduledTask, Converter={StaticResource boolConvert}}" />
+                    </Grid>
+                    <Grid Grid.Column="2" Grid.Row="2"
+                          Visibility="{Binding IsChecked, ElementName=startScheduledTask, Converter={StaticResource taskVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="10" />
+                        </Grid.RowDefinitions>
+                        <TextBlock VerticalAlignment="Center" Foreground="#395F65"
+                                   Text="{Binding [NextBackup], Source={x:Static language:LanguageManager.Instance}}" />
+                        <TextBlock x:Name="countdown" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontSize="18" FontFamily="Consolas" FontWeight="SemiBold" Foreground="#088275" />
+                        <ProgressBar x:Name="progress" Grid.Row="1" Height="6" Maximum="100"
+                                     Style="{x:Null}" Background="#C6E5E1" Foreground="#12A592"
+                                     AutomationProperties.Name="{Binding [StartTask], Source={x:Static language:LanguageManager.Instance}}"
+                                     AutomationProperties.HelpText="{Binding Text, ElementName=countdown}">
+                            <ProgressBar.Template>
+                                <ControlTemplate TargetType="ProgressBar">
+                                    <Grid SnapsToDevicePixels="True">
+                                        <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}" />
+                                        <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left"
+                                                Background="{TemplateBinding Foreground}" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </ProgressBar.Template>
+                        </ProgressBar>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="62" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource PanelHeading}" FontSize="17"
+                               Text="{Binding [BackupHistory], Source={x:Static language:LanguageManager.Instance}}" />
+                    <Border Margin="10,0,0,0" Padding="8,2" VerticalAlignment="Center" Background="#E7E5FF" CornerRadius="10">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#5754D6" Text="{Binding Items.Count, ElementName=dg}" />
+                    </Border>
+                    <Border Margin="14,0,0,0" VerticalAlignment="Center" Height="1" Background="#E6E8F2" />
+                </DockPanel>
+                <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="1,0,1,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasItems, ElementName=dg}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <DataGrid x:Name="dg" AutoGenerateColumns="False" Background="White" BorderThickness="0"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                              FontSize="13" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              HorizontalGridLinesBrush="#EFF0F7" IsReadOnly="True" IsTextSearchEnabled="True"
+                              ItemsSource="{Binding Backups, ElementName=self}" RowHeight="46" SelectionMode="Single">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Height" Value="36" />
+                                <Setter Property="Padding" Value="16,0,6,0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                <Setter Property="Background" Value="#F1F1FC" />
+                                <Setter Property="Foreground" Value="#606B86" />
+                                <Setter Property="BorderThickness" Value="0" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Background" Value="White" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F7F7FE" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#EEEDFF" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="Foreground" Value="#242D4B" />
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Width="174" Binding="{Binding DateTimeStamp, Converter={StaticResource pconvert}}"
+                                                ElementStyle="{StaticResource RecordText}"
+                                                Header="{Binding [DateCol], Source={x:Static language:LanguageManager.Instance}}" />
+                            <DataGridTextColumn Width="*" Binding="{Binding Remark}" ElementStyle="{StaticResource RecordText}"
+                                                Header="{Binding [RemarkCol], Source={x:Static language:LanguageManager.Instance}}" />
+                            <DataGridTextColumn Width="1.25*" Binding="{Binding Path}" ElementStyle="{StaticResource RecordText}"
+                                                Header="{Binding [PathCol], Source={x:Static language:LanguageManager.Instance}}" />
+                            <DataGridTemplateColumn Width="Auto" CanUserSort="False" CanUserResize="False"
+                                                    Header="{Binding [OpCol], Source={x:Static language:LanguageManager.Instance}}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="5,0,8,0" VerticalAlignment="Center" Orientation="Horizontal">
+                                            <Button Style="{StaticResource ActionButton}" CommandParameter="{Binding}"
+                                                    Command="{Binding RecoverButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type forms:ProjectInfoPage}}}"
+                                                    Content="{Binding [RecoverAction], Source={x:Static language:LanguageManager.Instance}}" />
+                                            <Button Style="{StaticResource ActionButton}" CommandParameter="{Binding}"
+                                                    Command="{Binding OpenPathButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type forms:ProjectInfoPage}}}"
+                                                    Content="{Binding [OpenPathAction], Source={x:Static language:LanguageManager.Instance}}"
+                                                    ToolTip="{Binding Path}" />
+                                            <Button Style="{StaticResource DeleteButton}" CommandParameter="{Binding}"
+                                                    Command="{Binding DeleteButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type forms:ProjectInfoPage}}}"
+                                                    Content="{Binding [DelateAction], Source={x:Static language:LanguageManager.Instance}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,20">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasItems, ElementName=dg}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Viewbox Height="118" IsHitTestVisible="False">
+                        <Canvas Width="210" Height="128">
+                            <Ellipse Canvas.Left="25" Canvas.Top="12" Width="160" Height="106" Fill="#EEEDFF" />
+                            <Ellipse Canvas.Left="43" Canvas.Top="106" Width="128" Height="12" Fill="#DAD8F8" />
+                            <Path Data="M19,71 C-1,41 112,5 176,19 C208,25 195,46 171,60"
+                                  Stroke="#C1BFEE" StrokeThickness="1.4" StrokeDashArray="3 4" />
+                            <Path Data="M43,48 Q42,40 50,40 H80 L92,50 H150 Q158,50 157,58 L150,102 Q149,110 141,110 H60 Q52,110 51,102 Z"
+                                  Fill="#726DDC" />
+                            <Border Canvas.Left="68" Canvas.Top="18" Width="76" Height="76" Background="#D0CEFF" CornerRadius="6">
+                                <Border.RenderTransform>
+                                    <RotateTransform Angle="-10" CenterX="38" CenterY="38" />
+                                </Border.RenderTransform>
+                            </Border>
+                            <Border Canvas.Left="75" Canvas.Top="19" Width="72" Height="75" Background="White" CornerRadius="6">
+                                <Border.RenderTransform>
+                                    <RotateTransform Angle="8" CenterX="36" CenterY="38" />
+                                </Border.RenderTransform>
+                                <StackPanel Margin="12,11">
+                                    <Border Width="23" Height="5" HorizontalAlignment="Left" Background="#A6A1F9" CornerRadius="3" />
+                                    <Border Height="4" Margin="0,8,0,0" Background="#E2E3F5" CornerRadius="2" />
+                                    <Border Width="36" Height="4" Margin="0,5,0,0" HorizontalAlignment="Left" Background="#E2E3F5" CornerRadius="2" />
+                                </StackPanel>
+                            </Border>
+                            <Path Data="M47,69 Q45,61 54,61 H151 Q161,61 159,70 L151,103 Q149,111 141,111 H64 Q56,111 54,103 Z">
+                                <Path.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#A29AFF" Offset="0" />
+                                        <GradientStop Color="#5754D6" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Path.Fill>
+                            </Path>
+                            <Path Data="M88,73 H116" Stroke="White" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            <Ellipse Canvas.Left="132" Canvas.Top="76" Width="38" Height="38" Fill="#14A594" Stroke="#F6F7FC" StrokeThickness="4" />
+                            <Path Data="M143,95 H159 M151,87 V103" Stroke="White" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            <Path Data="M37,17 C38,23 40,25 46,26 C40,27 38,29 37,35 C36,29 34,27 28,26 C34,25 36,23 37,17" Fill="#807BEF" />
+                            <Path Data="M174,34 C175,39 176,40 181,41 C176,42 175,43 174,48 C173,43 172,42 167,41 C172,40 173,39 174,34" Fill="#14A594" />
+                            <Ellipse Canvas.Left="26" Canvas.Top="80" Width="6" Height="6" Fill="#51B9AE" />
+                            <Ellipse Canvas.Left="184" Canvas.Top="67" Width="5" Height="5" Fill="#A09BF0" />
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Margin="0,10,0,5" HorizontalAlignment="Center" Style="{StaticResource PanelHeading}" FontSize="16"
+                               Text="{Binding [NoBackupHistory], Source={x:Static language:LanguageManager.Instance}}" />
+                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource LabelText}"
+                               Text="{Binding [FirstBackupHint], Source={x:Static language:LanguageManager.Instance}}" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
 </UserControl>

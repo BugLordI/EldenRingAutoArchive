@@ -6,106 +6,125 @@
     xmlns:language="clr-namespace:AutoArchivePlus.Language"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="self"
-    Margin="2"
-    d:DesignHeight="65"
-    d:DesignWidth="270"
-    Background="White"
-    BorderThickness="1"
-    ContextMenuOpening="self_ContextMenuOpening"
+    AutomationProperties.Name="{Binding ProjectTitle, ElementName=self}"
+    Focusable="True"
+    Cursor="Hand"
+    KeyDown="self_KeyDown"
+    MouseLeftButtonDown="self_MouseDown"
     Loaded="self_Loaded"
-    MouseDown="self_MouseDown"
-    MouseEnter="self_MouseEnter"
-    MouseLeave="self_MouseLeave"
     mc:Ignorable="d">
-    <UserControl.Effect>
-        <DropShadowEffect
-            BlurRadius="5"
-            Opacity="0.9"
-            RenderingBias="Quality"
-            ShadowDepth="1"
-            Color="#D4D3D1" />
-    </UserControl.Effect>
     <UserControl.Resources>
-        <Image x:Key="edit" Source="/Resources/img/edit.png" />
-        <Image x:Key="delete" Source="/Resources/img/delete.png" />
-        <Image x:Key="install" Source="/Resources/img/install.png" />
-        <Image x:Key="archive" Source="/Resources/img/archive.png" />
-        <Image x:Key="backup" Source="/Resources/img/backup.png" />
+        <Style x:Key="RowAction" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#66738A" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="8" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="White" />
+                    <Setter Property="Foreground" Value="#5754D6" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#E2E0FF" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
-    <Grid>
-        <Grid.ContextMenu>
-            <ContextMenu>
-                <MenuItem
-                    x:Name="openProgramMenu"
-                    Width="160"
-                    Header="{Binding [OpenProgramPath], Source={x:Static language:LanguageManager.Instance}}"
-                    Icon="{StaticResource install}" />
-                <MenuItem
-                    x:Name="openArchivMenu"
-                    Width="160"
-                    Header="{Binding [OpenArchivePath], Source={x:Static language:LanguageManager.Instance}}"
-                    Icon="{StaticResource archive}" />
-                <MenuItem
-                    x:Name="openBackupMenu"
-                    Width="160"
-                    Header="{Binding [OpenBackupPath], Source={x:Static language:LanguageManager.Instance}}"
-                    Icon="{StaticResource backup}" />
-                <Separator />
-                <MenuItem
-                    x:Name="editMenu"
-                    Width="160"
-                    Header="{Binding [Edit], Source={x:Static language:LanguageManager.Instance}}"
-                    Icon="{StaticResource edit}" />
-                <MenuItem
-                    x:Name="deleteMenu"
-                    Width="160"
-                    Header="{Binding [Delete], Source={x:Static language:LanguageManager.Instance}}"
-                    Icon="{StaticResource delete}" />
-            </ContextMenu>
-        </Grid.ContextMenu>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="0.3*" />
-            <ColumnDefinition Width="0.7*" />
-        </Grid.ColumnDefinitions>
-        <StackPanel
-            x:Name="defaultShow"
-            Grid.Column="0"
-            Grid.ColumnSpan="2"
-            VerticalAlignment="Center"
-            Visibility="Collapsed">
-            <TextBlock
-                x:Name="defaultShowText"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Cursor="Hand"
-                FontSize="13"
-                FontStyle="Italic"
-                Foreground="Blue"
-                MouseEnter="defaultShowText_MouseEnter"
-                MouseLeave="defaultShowText_MouseLeave"
-                MouseUp="defaultShowText_MouseUp"
-                Text="{Binding [ClickToAddNewGame], Source={x:Static language:LanguageManager.Instance}}" />
-        </StackPanel>
-        <Image
-            x:Name="projectIcon"
-            Grid.Column="0"
-            Width="48"
-            Height="48"
-            Source="{Binding ProjectIconLocation, ElementName=self}" />
-        <StackPanel
-            x:Name="projectInfo"
-            Grid.Column="1"
-            VerticalAlignment="Center">
-            <TextBlock
-                x:Name="projectTitle"
-                VerticalAlignment="Center"
-                Text="{Binding ProjectTitle, ElementName=self}"
-                TextTrimming="WordEllipsis" />
-            <TextBlock
-                x:Name="projectBackupLocation"
-                VerticalAlignment="Center"
-                Text="{Binding ProjectBackupLocation, ElementName=self}"
-                TextTrimming="CharacterEllipsis" />
-        </StackPanel>
-    </Grid>
+    <UserControl.ContextMenu>
+        <ContextMenu MinWidth="170">
+            <MenuItem x:Name="openProgramMenu" Header="{Binding [OpenProgramPath], Source={x:Static language:LanguageManager.Instance}}" />
+            <MenuItem x:Name="openArchivMenu" Header="{Binding [OpenArchivePath], Source={x:Static language:LanguageManager.Instance}}" />
+            <MenuItem x:Name="openBackupMenu" Header="{Binding [OpenBackupPath], Source={x:Static language:LanguageManager.Instance}}" />
+            <Separator />
+            <MenuItem x:Name="editMenu" Header="{Binding [EditProject], Source={x:Static language:LanguageManager.Instance}}" />
+            <MenuItem x:Name="deleteMenu" Foreground="#C03F57" Header="{Binding [DeleteGame], Source={x:Static language:LanguageManager.Instance}}" />
+        </ContextMenu>
+    </UserControl.ContextMenu>
+    <UserControl.FocusVisualStyle>
+        <Style TargetType="Control">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Control">
+                        <Border CornerRadius="10" BorderThickness="1.5" BorderBrush="#7975E6" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.FocusVisualStyle>
+    <Border CornerRadius="10" Padding="12,0,10,0">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="Transparent" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#F6F7FC" />
+                    </Trigger>
+                    <DataTrigger Binding="{Binding Clicked, ElementName=self}" Value="True">
+                        <Setter Property="Background" Value="#EEEDFF" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="264" />
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="72" />
+            </Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,18,0">
+                <Grid Width="40" Height="40" Margin="0,0,13,0">
+                    <Image RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding ProjectIconLocation, ElementName=self}">
+                        <Image.Clip>
+                            <RectangleGeometry Rect="0,0,40,40" RadiusX="9" RadiusY="9" />
+                        </Image.Clip>
+                    </Image>
+                    <Border Width="18" Height="18" Margin="0,0,-4,-3" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            CornerRadius="9" Background="#5754D6" BorderBrush="White" BorderThickness="1.5">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Clicked, ElementName=self}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Path HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="White" StrokeThickness="1.5"
+                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,4 L4,7 9,1" />
+                    </Border>
+                </Grid>
+                <TextBlock Foreground="#242D4B" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" Text="{Binding ProjectTitle, ElementName=self}" ToolTip="{Binding ProjectTitle, ElementName=self}" />
+            </DockPanel>
+            <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <Path Width="14" Height="12" Margin="0,0,8,0" VerticalAlignment="Center"
+                      Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 H15"
+                      Stretch="Uniform" Stroke="#8893AA" StrokeLineJoin="Round" StrokeThickness="1.2" />
+                <TextBlock Foreground="#66738A" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           Text="{Binding ProjectBackupLocation, ElementName=self}" ToolTip="{Binding ProjectBackupLocation, ElementName=self}" />
+            </DockPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Button Style="{StaticResource RowAction}" Content="&#xE70F;" Margin="0,0,6,0"
+                        Command="{Binding EditCommand, ElementName=self}" CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding [EditProject], Source={x:Static language:LanguageManager.Instance}}"
+                        ToolTip="{Binding [EditProject], Source={x:Static language:LanguageManager.Instance}}" />
+                <Button Style="{StaticResource RowAction}" Content="&#xE712;" FontSize="17" Click="More_Click"
+                        AutomationProperties.Name="{Binding [MoreActions], Source={x:Static language:LanguageManager.Instance}}"
+                        ToolTip="{Binding [MoreActions], Source={x:Static language:LanguageManager.Instance}}" />
+            </StackPanel>
+        </Grid>
+    </Border>
 </UserControl>

@@ -3,226 +3,290 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:component="clr-namespace:AutoArchivePlus.Component"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:hc="https://handyorg.github.io/handycontrol"
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:language="clr-namespace:AutoArchivePlus.Language"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="clr-namespace:AutoArchivePlus.ViewModel"
     x:Name="self"
-    Title="AppSettingForm"
-    Width="860"
-    Height="480"
-    MinWidth="860"
-    MinHeight="360"
-    AllowsTransparency="True"
-    Background="Transparent"
+    Title="{Binding [Setting], Source={x:Static language:LanguageManager.Instance}}"
+    Width="644"
+    MaxWidth="{Binding Width, Source={x:Static SystemParameters.WorkArea}}"
+    MaxHeight="{Binding Height, Source={x:Static SystemParameters.WorkArea}}"
+    Background="White"
+    FocusManager.FocusedElement="{Binding ElementName=StartProgramOption}"
+    FontFamily="Microsoft YaHei UI"
+    FontSize="13"
+    Foreground="#242D4B"
     ResizeMode="NoResize"
-    ShowActivated="False"
     ShowInTaskbar="False"
+    SizeToContent="Height"
+    UseLayoutRounding="True"
     WindowStartupLocation="CenterOwner"
-    WindowStyle="None"
-    mc:Ignorable="d">
+    WindowStyle="None">
     <Window.DataContext>
         <vm:AppSettingViewModel />
     </Window.DataContext>
     <WindowChrome.WindowChrome>
-        <WindowChrome
-            CaptionHeight="31"
-            CornerRadius="0"
-            GlassFrameThickness="0"
-            NonClientFrameEdges="None"
-            ResizeBorderThickness="10" />
+        <WindowChrome CaptionHeight="39" CornerRadius="12" GlassFrameThickness="0" ResizeBorderThickness="0" />
     </WindowChrome.WindowChrome>
-    <!--  DropShadowEffect 影响GPU,TODO FIX  -->
-    <Window.Effect>
-        <DropShadowEffect
-            BlurRadius="10"
-            Opacity="0.9"
-            ShadowDepth="2"
-            Color="#FFF5DBA3" />
-    </Window.Effect>
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
-                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
                 <ResourceDictionary Source="../Resources/Styles/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="SettingSwitch" TargetType="CheckBox">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Foreground" Value="#242D4B" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="CheckBox">
+                            <Border x:Name="surface" Padding="14,13" Background="Transparent" CornerRadius="10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" x:Name="focusRing" Margin="12,0,0,0" Padding="3"
+                                            VerticalAlignment="Center" BorderThickness="1.5" CornerRadius="16">
+                                        <Border x:Name="track" Width="40" Height="22" Padding="3"
+                                                Background="#B4BCD0" CornerRadius="11">
+                                            <Ellipse x:Name="thumb" Width="16" Height="16" HorizontalAlignment="Left" Fill="White" />
+                                        </Border>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="surface" Property="Background" Value="#0A5754D6" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="focusRing" Property="BorderBrush" Value="#908DEF" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="track" Property="Background" Value="#5754D6" />
+                                    <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="track" Property="Opacity" Value="0.75" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="GlyphTile" TargetType="Border">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="CornerRadius" Value="11" />
+                <Setter Property="Background" Value="#EEEDFF" />
+            </Style>
+            <Style x:Key="OptionGlyph" TargetType="Path">
+                <Setter Property="Width" Value="24" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="Stroke" Value="#5754D6" />
+                <Setter Property="StrokeThickness" Value="1.7" />
+                <Setter Property="StrokeStartLineCap" Value="Round" />
+                <Setter Property="StrokeEndLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+            </Style>
+            <Style x:Key="OptionLabel" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="OptionHint" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,4,0,0" />
+                <Setter Property="Foreground" Value="#66738A" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
-    <Grid
-        x:Name="grid"
-        Margin="5"
-        Background="Gainsboro">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="39" />
-            <RowDefinition />
-            <RowDefinition Height="39" />
-        </Grid.RowDefinitions>
-        <component:FormTitleBar
-            Title="{Binding [Setting], Source={x:Static language:LanguageManager.Instance}}"
-            Grid.Row="0"
-            Background="Gray"
-            ParentWindow="{Binding ElementName=self}"
-            ShowIcon="Collapsed"
-            ShowMaximize="Collapsed"
-            ShowMinimize="Collapsed" />
-        <StackPanel Grid.Row="1">
-            <TextBlock
-                Width="30"
-                Margin="9,5,0,0"
-                HorizontalAlignment="Left"
-                FontSize="15"
-                FontWeight="DemiBold"
-                Text="{Binding [Run], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Center" />
-            <StackPanel
-                Height="42"
-                Margin="9,6,9,0"
-                Background="White"
-                Orientation="Horizontal">
-                <CheckBox
-                    Margin="6,0,0,0"
-                    BorderBrush="#FFEC6868"
-                    Content="{Binding [AutomaticallyCheckStartProgram], Source={x:Static language:LanguageManager.Instance}}"
-                    Foreground="#FF0C0C0C"
-                    IsChecked="{Binding AppSetting.AutoCheckStartProgram}" />
-            </StackPanel>
-            <TextBlock
-                Width="30"
-                Margin="9,5,0,0"
-                HorizontalAlignment="Left"
-                FontSize="15"
-                FontWeight="DemiBold"
-                Text="{Binding [General], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Center" />
-            <StackPanel
-                Height="42"
-                Margin="9,6,9,0"
-                Background="White"
-                Orientation="Horizontal">
-                <CheckBox
-                    Margin="6,0,0,0"
-                    BorderBrush="#FFEC6868"
-                    Content="{Binding [AlwaysAskWhenExits], Source={x:Static language:LanguageManager.Instance}}"
-                    Foreground="#FF0C0C0C"
-                    IsChecked="{Binding AppSetting.AlwaysAskWhenExits}" />
-            </StackPanel>
-            <TextBlock
-                Width="30"
-                Margin="9,5,0,0"
-                HorizontalAlignment="Left"
-                FontSize="15"
-                FontWeight="DemiBold"
-                Text="{Binding [Performance], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Center" />
-            <StackPanel
-                Height="42"
-                Margin="9,6,9,0"
-                Background="White"
-                Orientation="Horizontal">
-                <StackPanel Orientation="Horizontal">
+    <Border Background="White" BorderBrush="#E6E8F2" BorderThickness="1">
+        <Grid x:Name="grid" KeyboardNavigation.TabNavigation="Cycle">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <component:FormTitleBar
+                Title="{Binding Title, ElementName=self}"
+                ParentWindow="{Binding ElementName=self}"
+                ShowIcon="Collapsed"
+                ShowMaximize="Collapsed"
+                ShowMinimize="Collapsed" />
+            <ScrollViewer Grid.Row="1" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,8,16,18">
                     <CheckBox
-                        Margin="6,0,0,0"
-                        BorderBrush="#FFEC6868"
-                        Content="{Binding [ShowEffectShadow], Source={x:Static language:LanguageManager.Instance}}"
-                        Foreground="#FF0C0C0C"
-                        IsChecked="{Binding AppSetting.ShowEffectShadow}" />
-                    <Image
-                        Width="14"
-                        Height="14"
-                        Margin="3,0,0,0"
-                        Cursor="Hand"
-                        Source="/Resources/img/help.png"
-                        ToolTip="{Binding [ShowEffectShadowHelpInfo], Source={x:Static language:LanguageManager.Instance}}" />
+                        x:Name="StartProgramOption"
+                        AutomationProperties.Name="{Binding [LaunchGameOption], Source={x:Static language:LanguageManager.Instance}}"
+                        IsChecked="{Binding AppSetting.AutoCheckStartProgram}"
+                        Style="{StaticResource SettingSwitch}"
+                        TabIndex="0">
+                        <Grid>
+                            <Border Style="{StaticResource GlyphTile}">
+                                <Path Style="{StaticResource OptionGlyph}" Data="M5 3.8 Q5 2 6.8 3 L20 10.7 Q22 12 20 13.3 L6.8 21 Q5 22 5 20.2 Z" />
+                            </Border>
+                            <StackPanel Margin="50,0,0,0">
+                                <TextBlock Style="{StaticResource OptionLabel}" Text="{Binding [LaunchGameOption], Source={x:Static language:LanguageManager.Instance}}" />
+                                <TextBlock Style="{StaticResource OptionHint}" Text="{Binding [AutomaticallyCheckStartProgram], Source={x:Static language:LanguageManager.Instance}}" />
+                            </StackPanel>
+                        </Grid>
+                    </CheckBox>
+                    <Border Height="1" Margin="64,0,18,0" Background="#E6E8F2" />
+                    <CheckBox
+                        AutomationProperties.Name="{Binding [AlwaysAskWhenExits], Source={x:Static language:LanguageManager.Instance}}"
+                        IsChecked="{Binding AppSetting.AlwaysAskWhenExits}"
+                        Style="{StaticResource SettingSwitch}"
+                        TabIndex="1">
+                        <Grid>
+                            <Border Style="{StaticResource GlyphTile}" Background="#E4F7F3">
+                                <Path Style="{StaticResource OptionGlyph}" Stroke="#088275"
+                                      Data="M12 2 L20 5 V11 C20 16 17 19.5 12 22 C7 19.5 4 16 4 11 V5 Z M8.5 11.8 L11 14.3 L15.8 9.5" />
+                            </Border>
+                            <StackPanel Margin="50,0,0,0">
+                                <TextBlock Style="{StaticResource OptionLabel}" Text="{Binding [AlwaysAskWhenExits], Source={x:Static language:LanguageManager.Instance}}" />
+                                <TextBlock Style="{StaticResource OptionHint}" Text="{Binding [ExitConfirmationHint], Source={x:Static language:LanguageManager.Instance}}" />
+                            </StackPanel>
+                        </Grid>
+                    </CheckBox>
+                    <Border Height="1" Margin="64,0,18,0" Background="#E6E8F2" />
+                    <CheckBox
+                        AutomationProperties.Name="{Binding [ShowEffectShadow], Source={x:Static language:LanguageManager.Instance}}"
+                        IsChecked="{Binding AppSetting.ShowEffectShadow}"
+                        Style="{StaticResource SettingSwitch}"
+                        TabIndex="2">
+                        <Grid>
+                            <Border Style="{StaticResource GlyphTile}" Background="#EFF2F9">
+                                <Path Style="{StaticResource OptionGlyph}" Stroke="#5A6C8D"
+                                      Data="M5 3 H15 Q17 3 17 5 V15 Q17 17 15 17 H5 Q3 17 3 15 V5 Q3 3 5 3 Z M8 21 H18 Q21 21 21 18 V8 M3 7 H17" />
+                            </Border>
+                            <StackPanel Margin="50,0,0,0">
+                                <TextBlock Style="{StaticResource OptionLabel}" Text="{Binding [ShowEffectShadow], Source={x:Static language:LanguageManager.Instance}}" />
+                                <TextBlock Style="{StaticResource OptionHint}" Text="{Binding [ShowEffectShadowHelpInfo], Source={x:Static language:LanguageManager.Instance}}" />
+                            </StackPanel>
+                        </Grid>
+                    </CheckBox>
+                    <Border Margin="0,6,0,0" Background="#F5F5FF" CornerRadius="12">
+                        <StackPanel>
+                            <CheckBox
+                                AutomationProperties.Name="{Binding [EnableQuickBackup], Source={x:Static language:LanguageManager.Instance}}"
+                                IsChecked="{Binding AppSetting.EnableQuickBackup}"
+                                Style="{StaticResource SettingSwitch}"
+                                TabIndex="3">
+                                <Grid>
+                                    <Border Style="{StaticResource GlyphTile}" Background="#E6E5FF">
+                                        <Path Style="{StaticResource OptionGlyph}"
+                                              Data="M4 5 H20 Q22 5 22 7 V17 Q22 19 20 19 H4 Q2 19 2 17 V7 Q2 5 4 5 Z M6 9 H7 M11.5 9 H12.5 M17 9 H18 M6 12 H7 M11.5 12 H12.5 M17 12 H18 M8.5 15 H15.5" />
+                                    </Border>
+                                    <StackPanel Margin="50,0,0,0">
+                                        <TextBlock Style="{StaticResource OptionLabel}" Text="{Binding [EnableQuickBackup], Source={x:Static language:LanguageManager.Instance}}" />
+                                        <TextBlock Style="{StaticResource OptionHint}" Text="{Binding [ShortcutKeyHelp], Source={x:Static language:LanguageManager.Instance}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </CheckBox>
+                            <StackPanel Margin="64,0,18,16" Orientation="Horizontal" IsEnabled="{Binding AppSetting.EnableQuickBackup}">
+                                <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#66738A"
+                                           Text="{Binding [ShortcutKeyTip], Source={x:Static language:LanguageManager.Instance}}" />
+                                <Border Padding="4,0,3,0" BorderThickness="1,1,1,2" CornerRadius="8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="White" />
+                                            <Setter Property="BorderBrush" Value="#D5D5F2" />
+                                            <Style.Triggers>
+                                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                    <Setter Property="BorderBrush" Value="#5754D6" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Background" Value="#F6F7FC" />
+                                                    <Setter Property="BorderBrush" Value="#DFE2EF" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <DockPanel>
+                                        <Button
+                                            DockPanel.Dock="Right"
+                                            Width="26"
+                                            Height="26"
+                                            Padding="0"
+                                            AutomationProperties.Name="{Binding [ClearShortcut], Source={x:Static language:LanguageManager.Instance}}"
+                                            Background="Transparent"
+                                            Click="ClearShortcut_Click"
+                                            Foreground="#66738A"
+                                            Style="{StaticResource PrimaryAction}"
+                                            TabIndex="5"
+                                            ToolTip="{Binding [ClearShortcut], Source={x:Static language:LanguageManager.Instance}}">
+                                            <Path Stroke="#66738A" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Data="M1 1 L10 10 M10 1 L1 10" />
+                                        </Button>
+                                        <TextBox
+                                            x:Name="ShortcutKeyTB"
+                                            MinWidth="92"
+                                            MaxWidth="260"
+                                            Height="32"
+                                            VerticalContentAlignment="Center"
+                                            AutomationProperties.Name="{Binding [ShortcutKeyTip], Source={x:Static language:LanguageManager.Instance}}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            FontWeight="SemiBold"
+                                            Foreground="#5754D6"
+                                            IsReadOnly="True"
+                                            TabIndex="4"
+                                            Text="{Binding AppSetting.QuickBackupKeyString, Mode=OneWay}"
+                                            TextAlignment="Center"
+                                            ToolTip="{Binding [ShortcutKeyHelp], Source={x:Static language:LanguageManager.Instance}}">
+                                            <i:Interaction.Triggers>
+                                                <i:EventTrigger EventName="GotKeyboardFocus">
+                                                    <i:InvokeCommandAction Command="{Binding SetShortcutKey}" />
+                                                </i:EventTrigger>
+                                                <i:EventTrigger EventName="LostKeyboardFocus">
+                                                    <i:InvokeCommandAction Command="{Binding RemoveShortcutKey}" />
+                                                </i:EventTrigger>
+                                            </i:Interaction.Triggers>
+                                        </TextBox>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </StackPanel>
-            <TextBlock
-                Margin="9,5,0,0"
-                HorizontalAlignment="Left"
-                FontSize="15"
-                FontWeight="DemiBold"
-                Text="{Binding [QuickBackup], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Center" />
-            <StackPanel
-                Height="42"
-                Margin="9,6,9,0"
-                Background="White"
-                Orientation="Horizontal">
-                <CheckBox
-                    Margin="6,0,0,0"
-                    BorderBrush="#FFEC6868"
-                    Content="{Binding [EnableQuickBackup], Source={x:Static language:LanguageManager.Instance}}"
-                    Foreground="#FF0C0C0C"
-                    IsChecked="{Binding AppSetting.EnableQuickBackup}" />
-                <TextBlock
-                    Margin="60,0,0,0"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Text="{Binding [ShortcutKeyTip], Source={x:Static language:LanguageManager.Instance}}" />
-                <hc:TextBox
-                    x:Name="ShortcutKeyTB"
-                    MinWidth="55"
-                    Margin="5,0,0,0"
-                    VerticalAlignment="Center"
-                    hc:InfoElement.ShowClearButton="True"
-                    Text="{Binding AppSetting.QuickBackupKeyString}"
-                    TextAlignment="Center">
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="GotFocus">
-                            <i:InvokeCommandAction Command="{Binding SetShortcutKey}" />
-                        </i:EventTrigger>
-                        <i:EventTrigger EventName="LostFocus">
-                            <i:InvokeCommandAction Command="{Binding RemoveShortcutKey}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </hc:TextBox>
-            </StackPanel>
-        </StackPanel>
-        <Canvas
-            Grid.Row="1"
-            Width="210"
-            HorizontalAlignment="Right">
-            <ScrollViewer>
-                <StackPanel x:Name="MessagePanel" Margin="0,2,0,10" />
             </ScrollViewer>
-        </Canvas>
-        <DockPanel Grid.Row="2">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                </Grid.ColumnDefinitions>
-                <Button
-                    Grid.Column="1"
-                    Margin="0,0,9,0"
-                    HorizontalAlignment="Right"
-                    Command="{Binding SaveSettings}"
-                    CommandParameter="{Binding ElementName=MessagePanel}"
-                    Content="{Binding [SaveSettings], Source={x:Static language:LanguageManager.Instance}}"
-                    IsEnabled="{Binding IsEnable}" />
-                <TextBlock
-                    x:Name="chooseArchivePath"
-                    Grid.Column="0"
-                    Margin="5,0,0,3"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Bottom"
-                    Cursor="Hand"
-                    FontSize="12"
-                    FontStyle="Italic"
-                    Foreground="#409EFF"
-                    ToolTip="{Binding [VersionCheckTip], Source={x:Static language:LanguageManager.Instance}}">
-                    <Underline>
-                        <Run Text="Version 2.0.2.1" />
-                    </Underline>
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="MouseLeftButtonUp">
-                            <i:InvokeCommandAction Command="{Binding VersionClicked}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </TextBlock>
-            </Grid>
-        </DockPanel>
-    </Grid>
+            <Border Grid.Row="2" Padding="22,14" Background="#F6F7FC" BorderBrush="#E6E8F2" BorderThickness="0,1,0,0">
+                <Grid>
+                    <Button
+                        x:Name="CheckVersionButton"
+                        Padding="8,0"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="{Binding [UpdateCheck], Source={x:Static language:LanguageManager.Instance}}"
+                        Background="Transparent"
+                        Command="{Binding VersionClicked}"
+                        Foreground="#5754D6"
+                        Style="{StaticResource PrimaryAction}"
+                        TabIndex="6"
+                        ToolTip="{Binding [VersionCheckTip], Source={x:Static language:LanguageManager.Instance}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Width="17" Height="17" VerticalAlignment="Center" Stroke="#5754D6" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M2 7 A6.6 6.6 0 0 1 14.5 5.8 M14.5 2 V6 H10.5 M15 10 A6.6 6.6 0 0 1 2.5 11.2 M2.5 15 V11 H6.5" />
+                            <TextBlock Margin="7,0,10,0" Text="{Binding [UpdateCheck], Source={x:Static language:LanguageManager.Instance}}" />
+                            <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="#66738A" Text="{Binding AppVersion, Mode=OneTime, StringFormat='v{0}'}" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                        <Button MinWidth="84" Margin="0,0,10,0" Background="White" BorderBrush="#DBDFED" BorderThickness="1"
+                                Content="{Binding [Cancel], Source={x:Static language:LanguageManager.Instance}}"
+                                Foreground="#242D4B" IsCancel="True" Style="{StaticResource PrimaryAction}" TabIndex="7" />
+                        <Button MinWidth="108" Command="{Binding SaveSettings}"
+                                Content="{Binding [SaveSettings], Source={x:Static language:LanguageManager.Instance}}"
+                                IsEnabled="{Binding IsEnable}" Style="{StaticResource PrimaryAction}" TabIndex="8" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
 </Window>

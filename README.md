@@ -17,8 +17,8 @@
 ## 快速开始
 
 1. **安装工具**　安装 [.NET 8 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0)，再运行[发布页](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest)中的 `AutoArchivePlus-*-setup.exe`。
-2. **添加游戏**　在首页选择「点击添加新的游戏」。选择已安装的 Steam 游戏或输入游戏名称，核对路径后保存。
-3. **打开项目**　选中游戏卡片，点击「打开选择」。如需同时启动游戏，勾选「并启动程序」。
+2. **添加游戏**　在游戏库点击「添加游戏」。选择已安装的 Steam 游戏或输入游戏名称，核对路径后保存。
+3. **管理存档**　双击游戏，或选中后点击「管理存档」。如需运行游戏，先勾选「同时启动游戏」。
 4. **备份进度**　输入备注，例如「王城首领战前」，点击「备份」。在新记录上点击「打开路径」，核对存档文件。
 
 ## 游戏与存档路径
@@ -36,12 +36,16 @@
   <img src="https://img.shields.io/badge/%E9%A2%84%E8%AE%A1%202027.04.29%20%E5%8F%91%E5%94%AE-454E58?style=flat-square" alt="预计 2027 年 4 月 29 日发售">
 </p>
 
-AutoArchivePlus 会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)尝试填写 Steam 游戏的路径。《黑神话：悟空》需要手动选择路径。其他游戏若未能自动填写，可点击「更新游戏信息库」或手动选择。
+选择 Steam 游戏后，Plus 优先使用[本地规则](AutoArchive/SteamTool/GamesSaveDirectory.json)，再通过 [Ludusavi Manifest](https://github.com/mtkennerly/ludusavi-manifest) 查找缺少的游戏程序或存档路径。首次查询会从 GitHub 下载清单，之后可以离线匹配。
+
+- **找到多个位置**　从「存档路径」下拉框选择要备份的目录。例如《黑神话：悟空》的当前进度位于 `SaveGames`，游戏自带的历史副本位于 `SaveGamesBackup`。
+- **找不到存档**　先在游戏里保存一次，重新选择游戏，或点击「选择文件夹」手动指定目录。
+- **核对备份范围**　存档路径下方会显示备份范围。文件规则只复制匹配项，例如 `*.sav`。手动选择文件夹时，Plus 会备份整个目录和子目录。
 
 | 设置项 | 选择位置 |
 | :--- | :--- |
 | **游戏路径** | 游戏的可执行文件（`.exe`） |
-| **存档路径** | 游戏写入进度的文件夹，备份时会复制整个目录及其子目录 |
+| **存档路径** | 游戏写入进度的文件夹 |
 | **备份路径** | 存档目录以外的独立文件夹，默认位置为 `%USERPROFILE%\AutoArchive` |
 
 ## 备份与恢复
@@ -52,7 +56,7 @@ AutoArchivePlus 会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirect
 | :--- | :--- |
 | **手动备份** | 填写备注，点击「备份」，方便按剧情节点查找 |
 | **快捷备份** | 默认按 <kbd>F12</kbd>。可在「设置 → 快捷备份」中修改，保存后重启工具生效 |
-| **定时备份** | 设置间隔并勾选「开启定时任务」，默认间隔为 180 秒。保持工具运行并选中目标游戏 |
+| **定时备份** | 设置间隔并打开「定时备份」，默认间隔为 180 秒。保持工具运行并选中目标游戏，可查看下次备份的倒计时 |
 
 ### 恢复指定进度
 
@@ -64,7 +68,13 @@ AutoArchivePlus 会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirect
 ### 管理备份文件
 
 - **删除单条备份**会同时删除记录和对应的备份目录。
-- **删除游戏项目**会移除项目及其备份记录，保留磁盘上的备份文件。右键首页的游戏卡片可编辑或删除项目。
+- **移除游戏**会清除列表中的游戏和备份记录，原存档和已备份的文件都保留在磁盘上。在游戏库右键游戏或点击该行的「…」即可管理游戏。
+
+## 在线更新
+
+- **更新程序**　在「设置」左下角点击「检查更新」。发现新版后，按提示从 [GitHub Releases](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest) 下载安装包。
+- **更新 Ludusavi**　在添加或编辑游戏时点击「更新 Ludusavi」，然后重新选择游戏。Windows 版 Steam 游戏的存档规则缓存在 `%LOCALAPPDATA%\AutoArchivePlus` 目录的 `Ludusavi.json` 中。
+- **更新本地规则**　点击「更新本地规则」并确认，Plus 会替换 `GamesSaveDirectory.json`，重启后生效。自行修改过该文件时，请先保留副本。两种规则更新都保留已保存的游戏路径。
 
 ## 从源码构建
 
@@ -78,6 +88,13 @@ MSBuild.exe .\AutoArchive\AutoArchive.sln -restore -p:Configuration=Release
 
 在 Visual Studio 中调试时，打开 [AutoArchive.sln](AutoArchive/AutoArchive.sln)，将 `AutoArchivePlus` 设为启动项目。
 
+生成 Windows x64 安装包时，安装 Inno Setup 6.6.1，将 `ISCC.exe` 所在目录加入 PATH，然后执行以下命令。安装包输出到 `AutoArchive\AutoArchivePlus\bin\Release`。
+
+```powershell
+MSBuild.exe .\AutoArchive\AutoArchivePlus\AutoArchivePlus.csproj -restore -t:Publish -p:Configuration=Release -p:PublishProfile=FolderProfile
+ISCC.exe .\AutoArchive\AutoArchivePlus\AutoArchivePlus.iss
+```
+
 ## 许可证
 
-项目源码采用 [Apache License 2.0](LICENSE)。第三方组件遵循各自的许可证。
+项目源码采用 [Apache License 2.0](LICENSE)。[第三方许可声明](THIRD-PARTY-NOTICES.txt)包含 Ludusavi Manifest 和 YamlDotNet 的许可条款。

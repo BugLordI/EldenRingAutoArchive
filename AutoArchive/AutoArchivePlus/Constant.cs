@@ -14,5 +14,6 @@ namespace AutoArchivePlus
         public const String HOME_PAGE_ID = "1";
 
         public const int APP_CONFIG_TYPE = 1;
+        public const int SAVE_PATTERNS_TYPE = 2;
     }
 }

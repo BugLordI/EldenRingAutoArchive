@@ -6,11 +6,11 @@
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
 using AutoArchivePlus.Language;
+using AutoArchivePlus.Mapper;
+using AutoArchivePlus.Model;
+using SteamTool;
 using System;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
 
 namespace AutoArchivePlus.Forms
 {
@@ -21,18 +21,11 @@ namespace AutoArchivePlus.Forms
     {
         public bool dataHasChanged;
 
-        public bool isEditModel;
-
-        public Action loadData;
+        public Project Project { get; internal set; }
 
         public ProjectForm()
         {
             InitializeComponent();
-        }
-
-        public ProjectForm(bool isEdit) : this()
-        {
-            this.isEditModel = isEdit;
         }
 
         public new bool ShowDialog()
@@ -43,32 +36,21 @@ namespace AutoArchivePlus.Forms
 
         private void projectForm_Loaded(object sender, RoutedEventArgs e)
         {
-            if (String.IsNullOrEmpty(gameBackupPath.Text))
+            if (Project != null)
             {
-                String des = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AutoArchive");
-                dc.GameBackupPath = des;
+                titleBar.Title = LanguageManager.Instance["EditProject"];
+                dc.GameName = Project.Name;
+                dc.GameInstallPath = Project.InstallPath;
+                using var db = new DBContext();
+                dc.SelectedSave = new SaveLocation(Project.ArchivePath, db.GetSavePatterns(Project.Id));
+                dc.GameBackupPath = Project.BackupPath;
             }
-            if (isEditModel)
+            if (String.IsNullOrEmpty(dc.GameBackupPath))
             {
-                titleBar.Title = LanguageManager.Instance["Edit"];
+                dc.GameBackupPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AutoArchive");
             }
-            else
-            {
-                titleBar.Title = LanguageManager.Instance["NewProject"];
-            }
-            loadData?.Invoke();
-        }
-
-        private void commonLink_MouseEnter(object sender, MouseEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            textBlock.Foreground = new SolidColorBrush(Colors.Red);
-        }
-
-        private void commonLink_MouseLeave(object sender, MouseEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            textBlock.Foreground = new SolidColorBrush(Color.FromRgb(64, 158, 255));
+            gameName.SelectionChanged += (_, _) => dc.ProjectSeletionChanged.Execute(gameName.SelectedItem);
+            gameName.Focus();
         }
     }
 }

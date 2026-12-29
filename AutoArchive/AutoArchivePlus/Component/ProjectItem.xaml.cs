@@ -5,13 +5,11 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
-using AutoArchivePlus.Language;
-using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
+using System.Windows.Controls.Primitives;
 
 namespace AutoArchivePlus.Component
 {
@@ -25,8 +23,6 @@ namespace AutoArchivePlus.Component
         public static readonly DependencyProperty projectTitleProperty;
         public static readonly DependencyProperty projectBackupLocationProperty;
         public static readonly DependencyProperty projectIconProperty;
-        public static readonly DependencyProperty newProjectCommandProperty;
-        public static readonly DependencyProperty newProjectCommandParamsProperty;
         public static readonly DependencyProperty selectedCommandProperty;
         // context menu
         public static readonly DependencyProperty openInstallPathCommandProperty;
@@ -37,15 +33,14 @@ namespace AutoArchivePlus.Component
 
         #endregion
 
-        private bool clicked;
+        public static readonly DependencyProperty ClickedProperty = DependencyProperty.Register(nameof(Clicked), typeof(bool), typeof(ProjectItem));
+        public static readonly DependencyProperty OpenCommandProperty = DependencyProperty.Register(nameof(OpenCommand), typeof(ICommand), typeof(ProjectItem));
 
         static ProjectItem()
         {
             projectTitleProperty = DependencyProperty.Register("ProjectTitle", typeof(string), typeof(ProjectItem));
             projectBackupLocationProperty = DependencyProperty.Register("ProjectBackupLocation", typeof(string), typeof(ProjectItem));
             projectIconProperty = DependencyProperty.Register("ProjectIconLocation", typeof(ImageSource), typeof(ProjectItem));
-            newProjectCommandProperty = DependencyProperty.Register("NewProjectCommand", typeof(ICommand), typeof(ProjectItem));
-            newProjectCommandParamsProperty = DependencyProperty.Register("NewProjectCommandParams", typeof(Object), typeof(ProjectItem));
             selectedCommandProperty = DependencyProperty.Register("SelectedCommand", typeof(ICommand), typeof(ProjectItem));
             // context menu
             openInstallPathCommandProperty = DependencyProperty.Register("OpenInstallPathCommand", typeof(ICommand), typeof(ProjectItem));
@@ -62,21 +57,6 @@ namespace AutoArchivePlus.Component
 
         private void self_Loaded(object sender, RoutedEventArgs e)
         {
-            if (String.IsNullOrEmpty(ProjectTitle) || String.IsNullOrEmpty(ProjectBackupLocation))
-            {
-                defaultShow.Visibility = Visibility.Visible;
-                projectIcon.Visibility = Visibility.Collapsed;
-                projectInfo.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                defaultShow.Visibility = Visibility.Collapsed;
-                projectIcon.Visibility = Visibility.Visible;
-                projectInfo.Visibility = Visibility.Visible;
-                self.ToolTip = $"{LanguageManager.Instance["RightClickToSeeMore"]}\n" +
-                               $"{LanguageManager.Instance["GameName"]}  {ProjectTitle}\n" +
-                               $"{LanguageManager.Instance["GameBackupPath"]}  {ProjectBackupLocation}";
-            }
             deleteMenu.Command = DeleteCommand;
             deleteMenu.CommandParameter = this.DataContext;
             openBackupMenu.Command = OpenBackupPathCommand;
@@ -127,30 +107,6 @@ namespace AutoArchivePlus.Component
             }
         }
 
-        public ICommand NewProjectCommand
-        {
-            get
-            {
-                return (ICommand)GetValue(newProjectCommandProperty);
-            }
-            set
-            {
-                SetValue(newProjectCommandProperty, value);
-            }
-        }
-
-        public Object NewProjectCommandParams
-        {
-            get
-            {
-                return GetValue(newProjectCommandParamsProperty);
-            }
-            set
-            {
-                SetValue(newProjectCommandParamsProperty, value);
-            }
-        }
-
         public ICommand SelectedCommand
         {
             get
@@ -163,7 +119,17 @@ namespace AutoArchivePlus.Component
             }
         }
 
-        public bool Clicked { get => clicked; set => clicked = value; }
+        public bool Clicked
+        {
+            get => (bool)GetValue(ClickedProperty);
+            set => SetValue(ClickedProperty, value);
+        }
+
+        public ICommand OpenCommand
+        {
+            get => (ICommand)GetValue(OpenCommandProperty);
+            set => SetValue(OpenCommandProperty, value);
+        }
 
         public ICommand OpenInstallPathCommand
         {
@@ -229,69 +195,36 @@ namespace AutoArchivePlus.Component
 
         #region events
 
-        private void self_MouseEnter(object sender, MouseEventArgs e)
-        {
-            DropShadowEffect shadow = new DropShadowEffect();
-            shadow.ShadowDepth = 3;  
-            shadow.BlurRadius = 5; 
-            shadow.Color = Color.FromRgb(212, 211, 209);
-            self.Effect = shadow;
-            if (!clicked)
-            {
-                self.BorderBrush = new SolidColorBrush(Colors.Gold);
-            }
-        }
-
-        private void self_MouseLeave(object sender, MouseEventArgs e)
-        {
-            DropShadowEffect shadow = new DropShadowEffect();
-            shadow.ShadowDepth = 1;
-            shadow.BlurRadius = 5;
-            shadow.Color = Color.FromRgb(212, 211, 209);
-            self.Effect = shadow;
-            if (!clicked)
-            {
-                self.BorderBrush = null;
-            }
-        }
-
         private void self_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left)
+            Focus();
+            SelectProject(e.ClickCount == 2);
+        }
+
+        private void self_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (IsKeyboardFocused && e.Key is Key.Enter or Key.Space)
             {
-                if (!String.IsNullOrEmpty(ProjectTitle) && !String.IsNullOrEmpty(ProjectBackupLocation))
-                {
-                    clicked = !clicked;
-                    self.BorderBrush = new SolidColorBrush(Colors.Blue);
-                    SelectedCommand?.Execute(self);
-                }
-            }
-        }
-
-        private void defaultShowText_MouseUp(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                NewProjectCommand?.Execute(NewProjectCommandParams);
-            }
-        }
-
-        private void defaultShowText_MouseEnter(object sender, MouseEventArgs e)
-        {
-            defaultShowText.Foreground = new SolidColorBrush(Colors.Red);
-        }
-
-        private void defaultShowText_MouseLeave(object sender, MouseEventArgs e)
-        {
-            defaultShowText.Foreground = new SolidColorBrush(Colors.Blue);
-        }
-
-        private void self_ContextMenuOpening(object sender, ContextMenuEventArgs e)
-        {
-            if (String.IsNullOrEmpty(ProjectTitle) || String.IsNullOrEmpty(ProjectBackupLocation))
-            {
+                SelectProject(e.Key == Key.Enter);
                 e.Handled = true;
             }
+        }
+
+        private void SelectProject(bool open)
+        {
+            Clicked = open || !Clicked;
+            SelectedCommand.Execute(this);
+            if (open)
+            {
+                OpenCommand.Execute(null);
+            }
+        }
+
+        private void More_Click(object sender, RoutedEventArgs e)
+        {
+            ContextMenu.PlacementTarget = (Button)sender;
+            ContextMenu.Placement = PlacementMode.Bottom;
+            ContextMenu.IsOpen = true;
         }
 
         #endregion

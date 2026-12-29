@@ -10,42 +10,117 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="clr-namespace:AutoArchivePlus.ViewModel"
     x:Name="projectForm"
-    Title="ProjectForm"
-    Width="666"
-    Height="370"
-    AllowsTransparency="True"
-    Background="Transparent"
+    Title="{Binding Title, ElementName=titleBar}"
+    Width="668"
+    MaxWidth="{Binding Width, Source={x:Static SystemParameters.WorkArea}}"
+    MaxHeight="{Binding Height, Source={x:Static SystemParameters.WorkArea}}"
+    Background="White"
+    FontFamily="Microsoft YaHei UI"
+    FontSize="13"
+    Foreground="#242D4B"
     Loaded="projectForm_Loaded"
     ResizeMode="NoResize"
-    ShowActivated="False"
     ShowInTaskbar="False"
+    SizeToContent="Height"
+    SnapsToDevicePixels="True"
+    UseLayoutRounding="True"
     WindowStartupLocation="CenterOwner"
     WindowStyle="None"
     mc:Ignorable="d">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="../Resources/Styles/CommonStyle.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
+                <ResourceDictionary Source="../Resources/Styles/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
+            <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+                <Setter Property="MaxWidth" Value="540" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="#242D4B" />
+            </Style>
+            <Style x:Key="FieldMessage" TargetType="TextBlock">
+                <Setter Property="MinHeight" Value="19" />
+                <Setter Property="Margin" Value="0,3,0,1" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="#BF354E" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            </Style>
+            <Style x:Key="PathInput" TargetType="hc:TextBox" BasedOn="{StaticResource {x:Type hc:TextBox}}">
+                <Setter Property="Height" Value="38" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="#242D4B" />
+                <Setter Property="BorderBrush" Value="#DBDFED" />
+                <Setter Property="hc:BorderElement.CornerRadius" Value="9" />
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                <Style.Triggers>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                        <Setter Property="BorderBrush" Value="#5754D6" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="SingleSave" TargetType="hc:TextBox" BasedOn="{StaticResource PathInput}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasCandidates}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="DialogButton" TargetType="Button" BasedOn="{StaticResource PrimaryAction}">
+                <Setter Property="MinWidth" Value="88" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Background" Value="White" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="Height" Value="38" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="#242D4B" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="BorderBrush" Value="#DBDFED" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="hc:BorderElement.CornerRadius" Value="9" />
+                <Style.Triggers>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#5754D6" />
+                    </Trigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#EEEDFF" />
+                        <Setter Property="BorderBrush" Value="#B7B4F4" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="InlineAction" TargetType="Button" BasedOn="{StaticResource DialogButton}">
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="Padding" Value="6,0" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="#5754D6" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsUpdating}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
     <WindowChrome.WindowChrome>
-        <WindowChrome
-            CaptionHeight="39"
-            CornerRadius="0"
-            GlassFrameThickness="0"
-            NonClientFrameEdges="None"
-            ResizeBorderThickness="10" />
+        <WindowChrome CaptionHeight="39" CornerRadius="12" GlassFrameThickness="0" ResizeBorderThickness="0" />
     </WindowChrome.WindowChrome>
-    <Window.Effect>
-        <DropShadowEffect
-            BlurRadius="10"
-            Opacity="0.9"
-            ShadowDepth="1"
-            Color="#FFF5DBA3" />
-    </Window.Effect>
     <Window.DataContext>
         <vm:ProjectFormViewModel x:Name="dc" />
     </Window.DataContext>
@@ -55,275 +130,238 @@
             Command="{Binding CloseWindow}"
             CommandParameter="{Binding ElementName=projectForm}" />
     </Window.InputBindings>
-    <Grid Margin="10" Background="White">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="39" />
-            <RowDefinition />
-        </Grid.RowDefinitions>
-        <component:FormTitleBar
-            x:Name="titleBar"
-            Title="{Binding [NewProject], Source={x:Static language:LanguageManager.Instance}}"
-            Grid.Row="0"
-            Background="Gray"
-            ParentWindow="{Binding ElementName=projectForm}"
-            ShowIcon="Collapsed"
-            ShowMaximize="Collapsed"
-            ShowMinimize="Collapsed" />
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.1*" />
-                <ColumnDefinition Width="0.1*" />
-                <ColumnDefinition Width="0.65*" />
-                <ColumnDefinition Width="0.15*" />
-            </Grid.ColumnDefinitions>
+    <Border BorderBrush="#DBDFED" BorderThickness="1" Background="White">
+        <Grid KeyboardNavigation.TabNavigation="Cycle">
             <Grid.RowDefinitions>
-                <RowDefinition Height="0.2*" />
-                <RowDefinition Height="0.2*" />
-                <RowDefinition Height="0.2*" />
-                <RowDefinition Height="0.2*" />
-                <RowDefinition Height="0.2*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock
-                Grid.Row="0"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                VerticalAlignment="Center"
-                FontSize="14"
-                Text="{Binding [GameName], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Right" />
-            <hc:ComboBox
-                x:Name="gameName"
-                Grid.Row="0"
-                Grid.Column="2"
-                Height="26"
-                Margin="10,0,14,0"
-                hc:InfoElement.Placeholder="{Binding [InputOrSelect], Source={x:Static language:LanguageManager.Instance}}"
-                AutoComplete="True"
-                BorderBrush="LightGray"
-                BorderThickness="2,2,2,2"
-                IsEditable="True"
-                IsTextSearchEnabled="True"
-                ItemsSource="{Binding DataList}"
-                Text="{Binding GameName, Mode=TwoWay}"
-                ToolTip="{Binding Text, ElementName=gameName}">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="SelectionChanged">
-                        <i:InvokeCommandAction Command="{Binding ProjectSeletionChanged}" CommandParameter="{Binding ElementName=gameName, Path=SelectedItem}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </hc:ComboBox>
-            <TextBlock
-                Grid.Row="0"
-                Grid.Column="2"
-                Height="16"
-                Margin="10,48,0,0"
-                VerticalAlignment="Center"
-                Foreground="Red"
-                Text="{Binding GameNameErrorTip}" />
-            <TextBlock
-                Grid.Row="1"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                VerticalAlignment="Center"
-                FontSize="14"
-                Text="{Binding [GameInstallPath], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Right" />
-            <hc:TextBox
-                x:Name="gameInstallPath"
-                Grid.Row="1"
-                Grid.Column="2"
-                Height="26"
-                Margin="10,0,14,0"
-                VerticalAlignment="Center"
-                VerticalContentAlignment="Center"
-                hc:InfoElement.ShowClearButton="True"
-                BorderBrush="LightGray"
-                BorderThickness="2,2,2,2"
-                Text="{Binding GameInstallPath, Mode=TwoWay}"
-                ToolTip="{Binding Text, ElementName=gameInstallPath}">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="TextChanged">
-                        <i:InvokeCommandAction Command="{Binding TextChanged}" CommandParameter="{Binding ElementName=gameInstallPath}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </hc:TextBox>
-            <TextBlock
-                Grid.Row="1"
-                Grid.Column="2"
-                Height="16"
-                Margin="10,48,0,0"
-                VerticalAlignment="Center"
-                Foreground="Red"
-                Text="{Binding GameInstallPathErrorTip}" />
-            <TextBlock
-                Grid.Row="2"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                VerticalAlignment="Center"
-                FontSize="14"
-                Text="{Binding [GameArchivePath], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Right" />
-            <TextBox
-                x:Name="gameArchivePath"
-                Grid.Row="2"
-                Grid.Column="2"
-                Height="26"
-                Margin="10,0,14,0"
-                VerticalAlignment="Center"
-                VerticalContentAlignment="Center"
-                BorderBrush="LightGray"
-                BorderThickness="2,2,2,2"
-                IsReadOnly="True"
-                Text="{Binding GameArchivePath, Mode=TwoWay}"
-                ToolTip="{Binding Text, ElementName=gameArchivePath}">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="TextChanged">
-                        <i:InvokeCommandAction Command="{Binding TextChanged}" CommandParameter="{Binding ElementName=gameArchivePath}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </TextBox>
-            <TextBlock
-                Grid.Row="2"
-                Grid.Column="2"
-                Height="16"
-                Margin="10,48,0,0"
-                VerticalAlignment="Center"
-                Foreground="Red"
-                Text="{Binding GameArchivePathErrorTip}" />
-            <TextBlock
-                Grid.Row="3"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                VerticalAlignment="Center"
-                FontSize="14"
-                Text="{Binding [GameBackupPath], Source={x:Static language:LanguageManager.Instance}}"
-                TextAlignment="Right" />
-            <TextBox
-                x:Name="gameBackupPath"
-                Grid.Row="3"
-                Grid.Column="2"
-                Height="26"
-                Margin="10,0,14,0"
-                VerticalAlignment="Center"
-                VerticalContentAlignment="Center"
-                BorderBrush="LightGray"
-                BorderThickness="2,2,2,2"
-                IsReadOnly="True"
-                Text="{Binding GameBackupPath, Mode=TwoWay}"
-                ToolTip="{Binding Text, ElementName=gameBackupPath}" />
-            <TextBlock
-                x:Name="updateGameInfoLibray"
-                Grid.Row="0"
-                Grid.Column="3"
-                Margin="0,6,0,0"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                Cursor="Hand"
-                FontSize="12"
-                FontStyle="Italic"
-                Foreground="#409EFF"
-                MouseEnter="commonLink_MouseEnter"
-                MouseLeave="commonLink_MouseLeave"
-                ToolTip="{Binding [UpdateGameInfoLibaryToolTip], Source={x:Static language:LanguageManager.Instance}}">
-                <Underline>
-                    <Run Text="{Binding [UpdateGameInfoLibary], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                </Underline>
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDown">
-                        <i:InvokeCommandAction Command="{Binding UpdateGameInfoLibary}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </TextBlock>
-            <TextBlock
-                x:Name="chooseGamePath"
-                Grid.Row="1"
-                Grid.Column="3"
-                Margin="0,6,0,0"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                Cursor="Hand"
-                FontSize="12"
-                FontStyle="Italic"
-                Foreground="#409EFF"
-                MouseEnter="commonLink_MouseEnter"
-                MouseLeave="commonLink_MouseLeave">
-                <Underline>
-                    <Run Text="{Binding [ChooseGamePath], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                </Underline>
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDown">
-                        <i:InvokeCommandAction Command="{Binding ChooseGamePath}" CommandParameter="{Binding ElementName=projectForm}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </TextBlock>
-            <TextBlock
-                x:Name="chooseArchivePath"
-                Grid.Row="2"
-                Grid.Column="3"
-                Margin="0,6,0,0"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                Cursor="Hand"
-                FontSize="12"
-                FontStyle="Italic"
-                Foreground="#409EFF"
-                MouseEnter="commonLink_MouseEnter"
-                MouseLeave="commonLink_MouseLeave">
-                <Underline>
-                    <Run Text="{Binding [ChooseArchivePath], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                </Underline>
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDown">
-                        <i:InvokeCommandAction Command="{Binding ChooseArchivePath}" CommandParameter="{Binding ElementName=projectForm}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </TextBlock>
-            <Image
-                Grid.Row="2"
-                Grid.Column="3"
-                Width="14"
-                Height="14"
-                Margin="74,6,0,0"
-                Cursor="Hand"
-                Source="/Resources/img/help.png"
-                ToolTip="{Binding [GameArchivePathHelpInfoTip], Source={x:Static language:LanguageManager.Instance}}">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseLeftButtonUp">
-                        <i:InvokeCommandAction Command="{Binding GameArchivePathHelp}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </Image>
-            <TextBlock
-                x:Name="chooseBackupPath"
-                Grid.Row="3"
-                Grid.Column="3"
-                Margin="0,6,0,0"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                Cursor="Hand"
-                FontSize="12"
-                FontStyle="Italic"
-                Foreground="#409EFF"
-                MouseEnter="commonLink_MouseEnter"
-                MouseLeave="commonLink_MouseLeave">
-                <Underline>
-                    <Run Text="{Binding [ChooseBackupPath], Source={x:Static language:LanguageManager.Instance}, Mode=OneWay}" />
-                </Underline>
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDown">
-                        <i:InvokeCommandAction Command="{Binding ChooseBackupPath}" CommandParameter="{Binding ElementName=projectForm}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </TextBlock>
-            <Button
-                Grid.Row="4"
-                Grid.Column="3"
-                Width="80"
-                Height="32"
-                Command="{Binding SaveProject}"
-                CommandParameter="{Binding ElementName=projectForm}"
-                Content="{Binding [SaveProject], Source={x:Static language:LanguageManager.Instance}}"
-                Style="{StaticResource CornerBtn}" />
+            <component:FormTitleBar
+                x:Name="titleBar"
+                Title="{Binding [NewProject], Source={x:Static language:LanguageManager.Instance}}"
+                CloseButtonToolTip="{Binding [CloseBtnName], Source={x:Static language:LanguageManager.Instance}}"
+                ParentWindow="{Binding ElementName=projectForm}"
+                ShowIcon="Collapsed"
+                ShowMaximize="Collapsed"
+                ShowMinimize="Collapsed" />
+            <ScrollViewer Grid.Row="1" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Grid Margin="24,8,24,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" MinWidth="110" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="gameNameLabel" Style="{StaticResource FieldLabel}"
+                               Text="{Binding [GameName], Source={x:Static language:LanguageManager.Instance}}" />
+                    <StackPanel Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="updateGameInfoLibray" Command="{Binding UpdateGameInfoLibary}"
+                                Content="{Binding [UpdateGameInfoLibary], Source={x:Static language:LanguageManager.Instance}}"
+                                Style="{StaticResource InlineAction}" TabIndex="1"
+                                ToolTip="{Binding [UpdateGameInfoLibaryToolTip], Source={x:Static language:LanguageManager.Instance}}" />
+                        <Border Background="#E6E8F2" Width="1" Height="12" Margin="6,0" />
+                        <Button Command="{Binding RefreshManifest}" Content="{Binding [RefreshManifest], Source={x:Static language:LanguageManager.Instance}}"
+                                Style="{StaticResource InlineAction}" TabIndex="1"
+                                ToolTip="{Binding [ManifestHelp], Source={x:Static language:LanguageManager.Instance}}" />
+                    </StackPanel>
+                    <hc:ComboBox
+                        x:Name="gameName"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="3"
+                        Height="38"
+                        Padding="10,0"
+                        hc:BorderElement.CornerRadius="9"
+                        hc:InfoElement.Placeholder="{Binding [InputOrSelect], Source={x:Static language:LanguageManager.Instance}}"
+                        AutoComplete="True"
+                        AutomationProperties.LabeledBy="{Binding ElementName=gameNameLabel}"
+                        BorderBrush="#DBDFED"
+                        FontSize="13"
+                        Foreground="#242D4B"
+                        IsEditable="True"
+                        IsTextSearchEnabled="True"
+                        ItemsSource="{Binding DataList}"
+                        TabIndex="0"
+                        Text="{Binding GameName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="3">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource FieldMessage}">
+                                <Setter Property="Text" Value="{Binding GameNameErrorTip}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding GameNameErrorTip, TargetNullValue=''}" Value="">
+                                        <Setter Property="Text" Value="{Binding DetectionMessage}" />
+                                        <Setter Property="Foreground" Value="#555A93" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock x:Name="gameInstallLabel" Grid.Row="3" Style="{StaticResource FieldLabel}"
+                               Text="{Binding [GameInstallPath], Source={x:Static language:LanguageManager.Instance}}" />
+                    <hc:TextBox
+                        x:Name="gameInstallPath"
+                        Grid.Row="4"
+                        hc:InfoElement.Placeholder="{Binding [GameExeHint], Source={x:Static language:LanguageManager.Instance}}"
+                        hc:InfoElement.ShowClearButton="True"
+                        AutomationProperties.LabeledBy="{Binding ElementName=gameInstallLabel}"
+                        Style="{StaticResource PathInput}"
+                        TabIndex="2"
+                        Text="{Binding GameInstallPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="TextChanged">
+                                <i:InvokeCommandAction Command="{Binding TextChanged}" CommandParameter="{Binding ElementName=gameInstallPath}" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </hc:TextBox>
+                    <Button
+                        x:Name="chooseGamePath"
+                        Grid.Row="4"
+                        Grid.Column="2"
+                        Command="{Binding ChooseGamePath}"
+                        CommandParameter="{Binding ElementName=projectForm}"
+                        Content="{Binding [ChooseGamePath], Source={x:Static language:LanguageManager.Instance}}"
+                        Style="{StaticResource DialogButton}"
+                        TabIndex="3" />
+                    <TextBlock Grid.Row="5" Grid.ColumnSpan="3" Style="{StaticResource FieldMessage}" Text="{Binding GameInstallPathErrorTip}" />
+
+                    <TextBlock x:Name="gameSaveLabel" Grid.Row="6" Style="{StaticResource FieldLabel}"
+                               Text="{Binding [GameArchivePath], Source={x:Static language:LanguageManager.Instance}}" />
+                    <Button
+                        Grid.Row="6"
+                        Grid.ColumnSpan="3"
+                        Command="{Binding GameArchivePathHelp}"
+                        Content="{Binding [FindSaveFolder], Source={x:Static language:LanguageManager.Instance}}"
+                        Style="{StaticResource InlineAction}"
+                        TabIndex="6"
+                        ToolTip="{Binding [GameArchivePathHelpInfoTip], Source={x:Static language:LanguageManager.Instance}}" />
+                    <hc:TextBox
+                        x:Name="gameArchivePath"
+                        Grid.Row="7"
+                        hc:InfoElement.Placeholder="{Binding [GameSaveHint], Source={x:Static language:LanguageManager.Instance}}"
+                        AutomationProperties.LabeledBy="{Binding ElementName=gameSaveLabel}"
+                        Background="#F8F9FD"
+                        IsReadOnly="True"
+                        Style="{StaticResource SingleSave}"
+                        TabIndex="4"
+                        Text="{Binding GameArchivePath, Mode=TwoWay}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="TextChanged">
+                                <i:InvokeCommandAction Command="{Binding TextChanged}" CommandParameter="{Binding ElementName=gameArchivePath}" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </hc:TextBox>
+                    <hc:ComboBox x:Name="saveCandidates" Grid.Row="7" MinHeight="38" Padding="10,4"
+                                 hc:InfoElement.Placeholder="{Binding [SelectSaveMatch], Source={x:Static language:LanguageManager.Instance}}"
+                                 hc:BorderElement.CornerRadius="9" FontSize="13" Foreground="#242D4B" BorderBrush="#A09BEF"
+                                 AutomationProperties.LabeledBy="{Binding ElementName=gameSaveLabel}" TabIndex="4"
+                                 Visibility="{Binding HasCandidates, Converter={StaticResource VisibleWhenTrue}}"
+                                 ItemsSource="{Binding Candidates}" SelectedItem="{Binding SelectedSave, Mode=TwoWay}">
+                        <hc:ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Folder}" MaxWidth="440" TextWrapping="Wrap" ToolTip="{Binding Folder}" />
+                            </DataTemplate>
+                        </hc:ComboBox.ItemTemplate>
+                    </hc:ComboBox>
+                    <Button
+                        x:Name="chooseArchivePath"
+                        Grid.Row="7"
+                        Grid.Column="2"
+                        Command="{Binding ChooseArchivePath}"
+                        CommandParameter="{Binding ElementName=projectForm}"
+                        Content="{Binding [ChooseArchivePath], Source={x:Static language:LanguageManager.Instance}}"
+                        Style="{StaticResource DialogButton}"
+                        TabIndex="5" />
+                    <TextBlock Grid.Row="8" Grid.ColumnSpan="3">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource FieldMessage}">
+                                <Setter Property="Text" Value="{Binding GameArchivePathErrorTip}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding GameArchivePathErrorTip, TargetNullValue=''}" Value="">
+                                        <Setter Property="Text" Value="{Binding SaveScope}" />
+                                        <Setter Property="Foreground" Value="#087C70" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock x:Name="gameBackupLabel" Grid.Row="9" Style="{StaticResource FieldLabel}"
+                               Text="{Binding [GameBackupPath], Source={x:Static language:LanguageManager.Instance}}" />
+                    <hc:TextBox
+                        x:Name="gameBackupPath"
+                        Grid.Row="10"
+                        AutomationProperties.LabeledBy="{Binding ElementName=gameBackupLabel}"
+                        Background="#F8F9FD"
+                        IsReadOnly="True"
+                        Style="{StaticResource PathInput}"
+                        TabIndex="7"
+                        Text="{Binding GameBackupPath, Mode=TwoWay}" />
+                    <Button
+                        x:Name="chooseBackupPath"
+                        Grid.Row="10"
+                        Grid.Column="2"
+                        Command="{Binding ChooseBackupPath}"
+                        CommandParameter="{Binding ElementName=projectForm}"
+                        Content="{Binding [ChooseBackupPath], Source={x:Static language:LanguageManager.Instance}}"
+                        Style="{StaticResource DialogButton}"
+                        TabIndex="8" />
+                    <TextBlock Grid.Row="11" Grid.ColumnSpan="3">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource FieldMessage}">
+                                <Setter Property="Text" Value="{Binding GameBackupPathErrorTip, TargetNullValue=''}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding GameBackupPathErrorTip, TargetNullValue=''}" Value="">
+                                        <Setter Property="Text" Value="{Binding [BackupFolderHint], Source={x:Static language:LanguageManager.Instance}}" />
+                                        <Setter Property="Foreground" Value="#66738A" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </ScrollViewer>
+            <Border Grid.Row="2" Padding="24,14" Background="#F6F7FC" BorderBrush="#DBDFED" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button
+                        Command="{Binding CloseWindow}"
+                        CommandParameter="{Binding ElementName=projectForm}"
+                        Content="{Binding [Cancel], Source={x:Static language:LanguageManager.Instance}}"
+                        Style="{StaticResource DialogButton}"
+                        TabIndex="9" />
+                    <Button
+                        MinWidth="88"
+                        Height="38"
+                        Margin="10,0,0,0"
+                        hc:BorderElement.CornerRadius="9"
+                        Background="#5754D6"
+                        BorderBrush="#5754D6"
+                        Command="{Binding SaveProject}"
+                        CommandParameter="{Binding ElementName=projectForm}"
+                        Content="{Binding [SaveProject], Source={x:Static language:LanguageManager.Instance}}"
+                        Cursor="Hand"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        IsDefault="True"
+                        Style="{StaticResource PrimaryAction}"
+                        TabIndex="10" />
+                </StackPanel>
+            </Border>
         </Grid>
-    </Grid>
+    </Border>
 </Window>

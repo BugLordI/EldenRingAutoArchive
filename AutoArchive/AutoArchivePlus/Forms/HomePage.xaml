@@ -15,153 +15,218 @@
     mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
-            <converter:HomePageRunBtnConvert x:Key="convert" />
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../Resources/Styles/CommonStyle.xaml" />
                 <ResourceDictionary Source="../Resources/Styles/ScrollerViewerStyle.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <converter:InverseBooleanConvert x:Key="NotRunning" />
+            <converter:HomePageRunBtnConvert x:Key="convert" />
+            <Style x:Key="WhenGamesExist" TargetType="FrameworkElement">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Projects.Count}" Value="0">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="AddGameButton" TargetType="Button" BasedOn="{StaticResource PrimaryAction}">
+                <Setter Property="Command" Value="{Binding NewProject}" />
+                <Setter Property="CommandParameter" Value="{Binding ParentWindow, ElementName=zmy}" />
+                <Setter Property="Content" Value="{Binding [ClickToAddNewGame], Source={x:Static language:LanguageManager.Instance}}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontWeight="Normal" FontSize="14"
+                                           VerticalAlignment="Center" Text="&#xE710;" />
+                                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:HomePageViewModel x:Name="dc" />
     </UserControl.DataContext>
-    <DockPanel>
-        <Grid
-            x:Name="PCInfoPanel"
-            Height="121"
-            MinHeight="145"
-            VerticalAlignment="Top"
-            DockPanel.Dock="Top">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#F6F7FC" Offset="0" />
+                <GradientStop Color="White" Offset="0.24" />
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Margin="30,6,30,18">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
-                <ColumnDefinition />
-                <ColumnDefinition />
-                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <DockPanel
-                Grid.Column="1"
-                Width="Auto"
-                Height="{Binding ActualHeight, ElementName=PCInfoPanel}">
-                <StackPanel
-                    Height="75"
-                    HorizontalAlignment="Left"
-                    Orientation="Horizontal">
-                    <Image
-                        Width="74"
-                        Height="74"
-                        Source="{Binding GetUserPicture}" 
-                        ToolTip="{Binding UserIconTip}" 
-                        Cursor="Hand">
-                        <Image.Clip>
-                            <EllipseGeometry
-                                Center="37,37"
-                                RadiusX="37"
-                                RadiusY="37" />
-                        </Image.Clip>
-                        <i:Interaction.Triggers>
-                            <i:EventTrigger EventName="MouseLeftButtonDown">
-                                <i:InvokeCommandAction Command="{Binding UserIconClicked}"
-                                       PassEventArgsToCommand="True"                />
-                            </i:EventTrigger>
-                        </i:Interaction.Triggers>
-                    </Image>
-                    <StackPanel Height="56">
-                        <TextBlock
-                            Margin="12,4,0,0"
-                            VerticalAlignment="Center"
-                            DockPanel.Dock="Right"
-                            Text="{Binding GetGreeting}"
-                            TextTrimming="WordEllipsis" />
-                        <TextBlock
-                            Margin="12,9,0,0"
-                            VerticalAlignment="Center"
-                            DockPanel.Dock="Right"
-                            Text="{Binding GetUserName}"
-                            TextTrimming="WordEllipsis" />
-                    </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Foreground="#242D4B" FontWeight="SemiBold" FontSize="24" VerticalAlignment="Center"
+                           Text="{Binding [ListOfSupported], Source={x:Static language:LanguageManager.Instance}}" />
+                <StackPanel Orientation="Horizontal" Style="{StaticResource WhenGamesExist}" VerticalAlignment="Center">
+                    <Border Background="#EFF0F7" Margin="10,0,0,0" Padding="7,2" CornerRadius="10" VerticalAlignment="Center">
+                        <TextBlock Foreground="#66738A" FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold"
+                                   Text="{Binding Projects.Count}" />
+                    </Border>
+                    <Button Style="{StaticResource AddGameButton}" Background="Transparent" Foreground="#5754D6"
+                            Margin="14,0,0,0" Height="32" Padding="10,0" />
                 </StackPanel>
-            </DockPanel>
-            <DockPanel
-                Grid.Column="2"
-                Width="Auto"
-                Height="{Binding ActualHeight, ElementName=PCInfoPanel}"
-                HorizontalAlignment="Center">
-                <Button
-                    Width="90"
-                    Height="37"
-                    Command="{Binding OpenProject}"
-                    Content="{Binding IsRunning, Converter={StaticResource convert}}"
-                    IsEnabled="{Binding OpenButtonIsEnabled}"
-                    Style="{StaticResource CommonBtnWithBorder}" />
-                <CheckBox
-                    Width="Auto"
-                    Margin="4,0,0,0"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    IsChecked="{Binding StartAndOpen}">
-                    <CheckBox.Content>
-                        <TextBlock
-                            x:Name="startProgramTogetherCBX"
-                            Text="{Binding [StartProgramTogether], Source={x:Static language:LanguageManager.Instance}}"
-                            TextTrimming="WordEllipsis"
-                            ToolTip="{Binding Text, ElementName=startProgramTogetherCBX, Mode=TwoWay}" />
-                    </CheckBox.Content>
-                </CheckBox>
-            </DockPanel>
-        </Grid>
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="46" />
-                <RowDefinition />
-            </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0" VerticalAlignment="Center">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock
-                        Grid.Column="0"
-                        Padding="10,0,0,0"
-                        FontSize="13"
-                        Text="{Binding [ListOfSupported], Source={x:Static language:LanguageManager.Instance}}" />
-                </Grid>
             </StackPanel>
-            <ScrollViewer Grid.Row="1">
-                <WrapPanel x:Name="projectItemPanel" HorizontalAlignment="Center">
-                    <ItemsControl ItemsSource="{Binding Projects}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel HorizontalAlignment="Center" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <component:ProjectItem
-                                    Width="200"
-                                    Height="65"
-                                    MaxWidth="200"
-                                    MaxHeight="65"
-                                    DeleteCommand="{Binding DeleteProject, ElementName=dc}"
-                                    EditCommand="{Binding EditProject, ElementName=dc}"
-                                    NewProjectCommand="{Binding NewProject, ElementName=dc}"
-                                    NewProjectCommandParams="{Binding ParentWindow, ElementName=zmy}"
-                                    OpenArchivePathCommand="{Binding OpenArchivePath, ElementName=dc}"
-                                    OpenBackupPathCommand="{Binding OpenBackupPath, ElementName=dc}"
-                                    OpenInstallPathCommand="{Binding OpenInstallPath, ElementName=dc}"
-                                    ProjectBackupLocation="{Binding BackupPath}"
-                                    ProjectIconLocation="{Binding Ico}"
-                                    ProjectTitle="{Binding Name}"
-                                    SelectedCommand="{Binding ProjectSelected, ElementName=dc}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </WrapPanel>
-            </ScrollViewer>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+                <StackPanel MaxWidth="158" VerticalAlignment="Center" Margin="0,0,11,0">
+                    <TextBlock Foreground="#66738A" FontSize="12" HorizontalAlignment="Right" Text="{Binding GetGreeting}" />
+                    <TextBlock Foreground="#242D4B" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                               HorizontalAlignment="Right" Text="{Binding GetUserName}" />
+                </StackPanel>
+                <Image Width="38" Height="38" Stretch="UniformToFill" Source="{Binding GetUserPicture}"
+                       RenderOptions.BitmapScalingMode="HighQuality" Cursor="Hand" ToolTip="{Binding UserIconTip}">
+                    <Image.Clip><EllipseGeometry Center="19,19" RadiusX="19" RadiusY="19" /></Image.Clip>
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="MouseLeftButtonDown">
+                            <i:InvokeCommandAction Command="{Binding UserIconClicked}" PassEventArgsToCommand="True" />
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                </Image>
+            </StackPanel>
         </Grid>
-    </DockPanel>
+        <StackPanel Grid.Row="1" Margin="24,0,24,60" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Projects.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <Canvas Width="240" Height="172" HorizontalAlignment="Center" IsHitTestVisible="False">
+                <Ellipse Canvas.Left="43" Canvas.Top="6" Width="154" Height="154" Fill="#F6F5FF" />
+                <Ellipse Canvas.Left="40" Canvas.Top="142" Width="160" Height="19" Fill="#F0EFFF" />
+                <Path Fill="#DFDAFF" Data="M50,119 L112,94 Q120,91 128,94 L190,119 Q197,122 190,125 L128,151 Q120,154 112,151 L50,125 Q43,122 50,119 Z" />
+                <Path Data="M47,104 L193,104 V111 Q193,114 189,116 L128,141 Q120,144 112,141 L51,116 Q47,114 47,111 Z">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#8D85F6" Offset="0" />
+                            <GradientStop Color="#746BE9" Offset="0.5" />
+                            <GradientStop Color="#5754D6" Offset="0.51" />
+                            <GradientStop Color="#6863E9" Offset="1" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+                <Path Fill="#AAA3FF" Data="M51,100 L112,75 Q120,72 128,75 L189,100 Q197,104 189,108 L128,133 Q120,136 112,133 L51,108 Q43,104 51,100 Z" />
+                <Path Fill="#EAE7FF" Data="M64,102 L115,81 Q120,79 125,81 L176,102 Q181,104 176,106 L125,127 Q120,129 115,127 L64,106 Q59,104 64,102 Z" />
+                <Ellipse Canvas.Left="78" Canvas.Top="98" Width="84" Height="13" Fill="#D7D2FF" />
+                <Canvas Width="240" Height="120" RenderTransformOrigin="0.5,0.5">
+                    <Canvas.RenderTransform><RotateTransform Angle="-9" /></Canvas.RenderTransform>
+                    <Canvas.Resources>
+                        <PathGeometry x:Key="Gamepad" Figures="M94,32 C77,32 70,44 65,62 L60,84 C57,100 72,104 82,93 L96,77 Q120,73 144,77 L158,93 C168,104 183,100 180,84 L175,62 C170,44 163,32 146,32 Q120,37 94,32 Z" />
+                    </Canvas.Resources>
+                    <Path Data="{StaticResource Gamepad}" Fill="#C9C4FB" Canvas.Top="5" />
+                    <Path Data="{StaticResource Gamepad}" Stroke="#D8D5F9" StrokeThickness="1.5">
+                        <Path.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.45,1">
+                                <GradientStop Color="White" Offset="0.4" />
+                                <GradientStop Color="#F0F0FF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Path.Fill>
+                    </Path>
+                    <Path Stroke="#625DD6" StrokeThickness="6.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Data="M80,55 H98 M89,46 V64" />
+                    <Path Stroke="#C5C4EB" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Data="M115,46 H125" />
+                    <Ellipse Canvas.Left="143" Canvas.Top="52" Width="8" Height="8" Fill="#8279EC" />
+                    <Ellipse Canvas.Left="153" Canvas.Top="42" Width="8" Height="8" Fill="#54CCBD" />
+                    <Ellipse Canvas.Left="153" Canvas.Top="62" Width="8" Height="8" Fill="#FFB47B" />
+                    <Ellipse Canvas.Left="163" Canvas.Top="52" Width="8" Height="8" Fill="#FE879A" />
+                    <Ellipse Canvas.Left="106" Canvas.Top="61" Width="10" Height="10" Fill="#CBC8F6" />
+                    <Ellipse Canvas.Left="124" Canvas.Top="61" Width="10" Height="10" Fill="#CBC8F6" />
+                </Canvas>
+                <Path Fill="#62C7B7" Data="M43,26 Q45,37 54,38 Q45,40 43,50 Q41,40 32,38 Q41,36 43,26 Z" />
+                <Path Fill="#FFC48B" Data="M202,68 Q204,77 212,78 Q204,79 202,88 Q200,79 192,78 Q200,76 202,68 Z" />
+                <Ellipse Canvas.Left="183" Canvas.Top="19" Width="7" Height="7" Fill="#ADA5F8" />
+                <Ellipse Canvas.Left="28" Canvas.Top="96" Width="5" Height="5" Fill="#B5BCF8" />
+            </Canvas>
+            <TextBlock FontSize="21" Margin="0,12,0,8" Foreground="#242D4B" FontWeight="SemiBold" TextAlignment="Center"
+                       Text="{Binding [NoGames], Source={x:Static language:LanguageManager.Instance}}" />
+            <TextBlock Foreground="#66738A" Margin="0,0,0,24" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="{Binding [FirstGameHint], Source={x:Static language:LanguageManager.Instance}}" />
+            <Button Style="{StaticResource AddGameButton}" HorizontalAlignment="Center" MinWidth="128" Height="38" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" Margin="18,0" Style="{StaticResource WhenGamesExist}"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Padding="12,8,10,12" Margin="0,0,0,6" BorderBrush="#E6E8F2" BorderThickness="0,0,0,1">
+                    <Grid TextElement.Foreground="#66738A" TextElement.FontSize="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" MinWidth="264" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="72" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [GameName], Source={x:Static language:LanguageManager.Instance}}" />
+                        <TextBlock Grid.Column="1" Text="{Binding [GameBackupPath], Source={x:Static language:LanguageManager.Instance}}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Center"
+                                   Text="{Binding [OpCol], Source={x:Static language:LanguageManager.Instance}}" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Projects}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <component:ProjectItem
+                                Height="62" Margin="0,1"
+                                DeleteCommand="{Binding DeleteProject, ElementName=dc}"
+                                EditCommand="{Binding EditProject, ElementName=dc}"
+                                OpenArchivePathCommand="{Binding OpenArchivePath, ElementName=dc}"
+                                OpenBackupPathCommand="{Binding OpenBackupPath, ElementName=dc}"
+                                OpenInstallPathCommand="{Binding OpenInstallPath, ElementName=dc}"
+                                ProjectBackupLocation="{Binding BackupPath}"
+                                ProjectIconLocation="{Binding Ico}"
+                                ProjectTitle="{Binding Name}"
+                                SelectedCommand="{Binding ProjectSelected, ElementName=dc}"
+                                OpenCommand="{Binding OpenProject, ElementName=dc}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Style="{StaticResource WhenGamesExist}" Margin="18,12,18,0" Padding="12,14,10,16"
+                BorderBrush="#E6E8F2" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Height="36" MinWidth="116" Padding="18,0" Margin="20,0,0,0"
+                        Command="{Binding OpenProject}" IsEnabled="{Binding OpenButtonIsEnabled}"
+                        Content="{Binding IsRunning, Converter={StaticResource convert}}"
+                        Style="{StaticResource PrimaryAction}" />
+                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding StartAndOpen}" Foreground="#46506A" VerticalAlignment="Center"
+                          IsEnabled="{Binding IsRunning, Converter={StaticResource NotRunning}}"
+                          Content="{Binding [StartProgramTogether], Source={x:Static language:LanguageManager.Instance}}" />
+                <TextBlock Margin="0,0,16,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="{Binding SelectedProject.Name}" />
+                            <Setter Property="Foreground" Value="#5754D6" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedProject}" Value="{x:Null}">
+                                    <Setter Property="Text" Value="{Binding [CardHint], Source={x:Static language:LanguageManager.Instance}}" />
+                                    <Setter Property="Foreground" Value="#66738A" />
+                                    <Setter Property="FontWeight" Value="Normal" />
+                                    <Setter Property="FontSize" Value="12" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+    </Grid>
 </UserControl>

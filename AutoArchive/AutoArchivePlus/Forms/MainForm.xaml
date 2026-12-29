@@ -10,11 +10,15 @@
     xmlns:page="clr-namespace:AutoArchivePlus.Forms"
     xmlns:vm="clr-namespace:AutoArchivePlus.ViewModel"
     x:Name="mainWindow"
-    Title="{Binding [MainFormTitle], Source={x:Static language:LanguageManager.Instance}}"
-    Width="1006"
-    Height="613"
-    MinWidth="996"
-    MinHeight="583"
+    Title="{Binding MainFormTitle}"
+    Width="1080"
+    Height="670"
+    FontFamily="Microsoft YaHei UI"
+    FontSize="13"
+    UseLayoutRounding="True"
+    TextOptions.TextFormattingMode="Display"
+    MinWidth="920"
+    MinHeight="600"
     MaxWidth="1426"
     MaxHeight="837"
     AllowsTransparency="True"
@@ -33,11 +37,6 @@
     <Window.Resources>
         <ResourceDictionary>
             <converter:ShowProjectInfoConvert x:Key="mconvert" />
-            <WindowChrome x:Key="WindowChromeKey">
-                <WindowChrome.ResizeBorderThickness>
-                    <Thickness>5</Thickness>
-                </WindowChrome.ResizeBorderThickness>
-            </WindowChrome>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
@@ -47,84 +46,65 @@
     </Window.Resources>
     <WindowChrome.WindowChrome>
         <WindowChrome
-            CaptionHeight="31"
+            CaptionHeight="30"
             CornerRadius="0"
             GlassFrameThickness="0"
             NonClientFrameEdges="None"
-            ResizeBorderThickness="10" />
+            ResizeBorderThickness="7" />
     </WindowChrome.WindowChrome>
-    <Grid
-        x:Name="grid"
-        Margin="5"
-        Background="White">
-        <DockPanel IsHitTestVisible="True" LastChildFill="False">
-            <DockPanel.Background>
-                <SolidColorBrush Opacity="0.95" Color="White" />
-            </DockPanel.Background>
-            <component:FormTitleBar
-                x:Name="titleBar"
-                Title="{Binding MainFormTitle}"
-                Width="{Binding ActualWidth, ElementName=grid}"
-                Background="Gray"
-                BorderBrush="LightGray"
-                BorderThickness="0,0,0,1"
-                CloseButtonClick="titleBar_CloseButtonClick"
-                DockPanel.Dock="Top"
-                Icon="/Resources/img/xinwang-ds3-ico.jpg"
-                IsHitTestVisible="True"
-                ParentWindow="{Binding ElementName=mainWindow}"
-                ShowMaximize="Collapsed" />
-            <Grid
-                x:Name="navigation"
-                Width="{Binding ActualWidth, ElementName=grid}"
-                Height="Auto">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="196" />
-                    <ColumnDefinition Width="0.8*" />
-                </Grid.ColumnDefinitions>
-                <DockPanel Grid.Column="0">
-                    <page:Navigation
-                        Height="{Binding ActualHeight, ElementName=navigation}"
-                        BorderBrush="NavajoWhite"
-                        BorderThickness="0,0,1,0" />
+    <Grid Margin="5">
+        <Border x:Name="shadow" CornerRadius="13" Background="White" />
+        <Grid x:Name="grid" Background="#F6F7FC" SizeChanged="grid_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="192" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <page:Navigation />
+            <DockPanel Grid.Column="1">
+                <component:FormTitleBar x:Name="titleBar" Height="32" DockPanel.Dock="Top"
+                    Background="Transparent" ShowIcon="Collapsed" ShowMaximize="Collapsed"
+                    ParentWindow="{Binding ElementName=mainWindow}"
+                    CloseButtonClick="titleBar_CloseButtonClick" />
+                <Grid>
+                    <page:HomePage
+                        x:Name="homePage"
+                        Background="#F6F7FC"
+                        ParentWindow="{Binding ElementName=mainWindow}"
+                        Visibility="{Binding ShowHomePage, Converter={StaticResource mconvert}, ElementName=dc}" />
+                    <page:ProjectInfoPage
+                        ArchivePath="{Binding CurrentProject.ArchivePath, ElementName=dc}"
+                        Background="#F6F7FC"
+                        BackupButtonCommand="{Binding BackupCommand, ElementName=dc}"
+                        BackupPath="{Binding CurrentProject.BackupPath, ElementName=dc}"
+                        Backups="{Binding Backups, ElementName=dc}"
+                        DeleteButtonCommand="{Binding DeleteBackupCommand}"
+                        OpenPathButtonCommand="{Binding OpenBackupPathCommand}"
+                        ProjectIcon="{Binding CurrentProject.Ico, ElementName=dc}"
+                        ProjectId="{Binding CurrentProject.Id, ElementName=dc}"
+                        ProjectName="{Binding CurrentProject.Name, ElementName=dc}"
+                        RecoverButtonCommand="{Binding RecoverCommand}"
+                        Visibility="{Binding ShowProjectInfo, Converter={StaticResource mconvert}, ElementName=dc}" />
+                </Grid>
+            </DockPanel>
+            <Border x:Name="globalMessagePanel" Grid.Column="1" Margin="24,0,24,24" Padding="14,10,6,10"
+                    MaxWidth="470" CornerRadius="12" Background="White" BorderBrush="#E6E8F2" BorderThickness="1" Visibility="Collapsed"
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Color="#303558" Opacity="0.22" />
+                </Border.Effect>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="12,0,0,0" Width="27" Height="26" Padding="0"
+                            Background="#F6F7FC" Foreground="#66738A" FontFamily="Segoe MDL2 Assets"
+                            Content="&#xE8BB;" FontSize="11" Style="{StaticResource PrimaryAction}"
+                            AutomationProperties.Name="{Binding [CloseBtnName], Source={x:Static language:LanguageManager.Instance}}"
+                            ToolTip="{Binding [CloseBtnName], Source={x:Static language:LanguageManager.Instance}}"
+                            Click="HideMessage" />
+                    <TextBlock x:Name="messageIcon" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                               Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="messageText" Foreground="#242D4B" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite" />
                 </DockPanel>
-                <Border Grid.Column="1">
-                    <Grid>
-                        <page:HomePage
-                            x:Name="homePage"
-                            Background="#FFEAEAEA"
-                            ParentWindow="{Binding ElementName=mainWindow}"
-                            Visibility="{Binding ShowHomePage, Converter={StaticResource mconvert}, ElementName=dc}" />
-                        <page:ProjectInfoPage
-                            ArchivePath="{Binding CurrentProject.ArchivePath, ElementName=dc}"
-                            Background="#FFEAEAEA"
-                            BackupButtonCommand="{Binding BackupCommand, ElementName=dc}"
-                            BackupPath="{Binding CurrentProject.BackupPath, ElementName=dc}"
-                            Backups="{Binding Backups, ElementName=dc}"
-                            DeleteButtonCommand="{Binding DeleteBackupCommand}"
-                            OpenPathButtonCommand="{Binding OpenBackupPathCommand}"
-                            ProjectIcon="{Binding CurrentProject.Ico, ElementName=dc}"
-                            ProjectId="{Binding CurrentProject.Id, ElementName=dc}"
-                            ProjectName="{Binding CurrentProject.Name, ElementName=dc}"
-                            RecoverButtonCommand="{Binding RecoverCommand}"
-                            Visibility="{Binding ShowProjectInfo, Converter={StaticResource mconvert}, ElementName=dc}" />
-                    </Grid>
-                </Border>
-                <Canvas
-                    Grid.Column="1"
-                    Width="230"
-                    HorizontalAlignment="Right">
-                    <ScrollViewer
-                        Grid.Row="0"
-                        HorizontalAlignment="Right"
-                        VerticalScrollBarVisibility="Hidden">
-                        <StackPanel
-                            x:Name="globalMessagePanel"
-                            Margin="0,10,0,10"
-                            VerticalAlignment="Top" />
-                    </ScrollViewer>
-                </Canvas>
-            </Grid>
-        </DockPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

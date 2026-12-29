@@ -66,9 +66,9 @@ namespace Tools
             ProcessStartInfo psi = new()
             {
                 FileName = "explorer",
-                Arguments = @"/select," + path
+                Arguments = $"/select,\"{path}\""
             };
-            Process proc = Process.Start(psi);
+            using Process proc = Process.Start(psi);
         }
     }
 }

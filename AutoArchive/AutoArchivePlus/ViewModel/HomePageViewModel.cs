@@ -6,17 +6,18 @@
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
 using AutoArchivePlus.Command;
+using AutoArchivePlus.Common;
 using AutoArchivePlus.Component;
 using AutoArchivePlus.Forms;
 using AutoArchivePlus.Language;
 using AutoArchivePlus.Mapper;
 using AutoArchivePlus.Model;
+using AutoArchivePlus.WindowTools;
 using Microsoft.EntityFrameworkCore;
 using ProjectAutoManagement.Utils;
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
@@ -27,8 +28,6 @@ namespace AutoArchivePlus.ViewModel
 {
     internal class HomePageViewModel : BaseViewModel
     {
-        private bool openButtonIsEnabled = false;
-
         private ObservableCollection<Project> projects;
 
         private ProjectItem selected;
@@ -47,8 +46,6 @@ namespace AutoArchivePlus.ViewModel
         {
             using DBContext dbContext = new();
             Projects = new ObservableCollection<Project>(dbContext.Projects.AsNoTracking());
-            // 新建按钮
-            Projects.Insert(0, new Project());
         }
 
 
@@ -58,15 +55,7 @@ namespace AutoArchivePlus.ViewModel
             get
             {
                 OS.CreateUserTilePath();
-                var p = OS.GetCurrentUserPicturePath();
-                if (File.Exists(p))
-                {
-                    return new BitmapImage(new Uri(p));
-                }
-                else
-                {
-                    return new BitmapImage(new Uri("pack://application:,,,/Resources/img/xinwang-ds3-ico.jpg"));
-                }
+                return ProjectIcon.Load(OS.GetCurrentUserPicturePath());
             }
         }
 
@@ -78,18 +67,9 @@ namespace AutoArchivePlus.ViewModel
             }
         }
 
-        public bool OpenButtonIsEnabled
-        {
-            get
-            {
-                return openButtonIsEnabled;
-            }
-            set
-            {
-                openButtonIsEnabled = value;
-                OnPropertyChanged();
-            }
-        }
+        public Project SelectedProject => selected?.Clicked == true ? selected.DataContext as Project : null;
+
+        public bool OpenButtonIsEnabled => SelectedProject != null;
 
         public string GetGreeting
         {
@@ -157,9 +137,8 @@ namespace AutoArchivePlus.ViewModel
             projectForm.Owner = obj as Window;
             if (projectForm.ShowDialog())
             {
-                initList();
+                Projects.Add(projectForm.Project);
             }
-            GC.Collect();
         });
 
         public ICommand ProjectSelected => new ControlCommand(obj =>
@@ -168,54 +147,54 @@ namespace AutoArchivePlus.ViewModel
             {
                 if (selected != null && selected != projectItem)
                 {
-                    selected.BorderBrush = null;
                     selected.Clicked = false;
                 }
                 selected = projectItem;
-                Project project = selected.DataContext as Project;
-                if (RunningProjectsManager.IsRunning(project))
-                {
-                    OpenButtonIsEnabled = false;
-                    IsRunning = true;
-                }
-                else
-                {
-                    OpenButtonIsEnabled = selected.Clicked;
-                    IsRunning = false;
-                }
+                OnPropertyChanged(nameof(SelectedProject));
+                OnPropertyChanged(nameof(OpenButtonIsEnabled));
+                IsRunning = selected.Clicked && RunningProjectsManager.IsRunning(SelectedProject);
             }
         });
 
         public ICommand OpenProject => new ControlCommand(obj =>
         {
-            if (selected != null && selected.Clicked)
+            Project project = SelectedProject;
+            if (project == null)
             {
-                Project project = selected.DataContext as Project;
-                if (StartAndOpen)
-                {
-                    Program.execute(project.InstallPath, onProgramExit, onExecuteError);
-                }
-                IsRunning = true;
-                OpenButtonIsEnabled = false;
-                if (IsRunning)
-                {
-                    RunningProjectsManager.Add(project);
-                }
+                return;
             }
+            if (IsRunning)
+            {
+                RunningProjectsManager.ChangeProject(project);
+                return;
+            }
+            if (StartAndOpen)
+            {
+                Program.execute(project.InstallPath, onProgramExit, onExecuteError);
+            }
+            IsRunning = true;
+            RunningProjectsManager.Add(project);
         });
 
         public ICommand DeleteProject => new ControlCommand(obj =>
         {
             if (obj is Project project)
             {
-                var result = MessageBox.Show(LanguageManager.Instance["DeleteProjectTip"],
-                                   LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (result == MessageBoxResult.Yes)
+                string message = string.Format(LanguageManager.Instance["DeleteProjectTip"], project.Name);
+                if (ConfirmDialog.Ask("DeleteGame", message, true))
                 {
                     using DBContext dbContext = new();
                     dbContext.DeleteProject(project.Id);
+                    if (selected?.DataContext == project)
+                    {
+                        selected = null;
+                        OnPropertyChanged(nameof(SelectedProject));
+                        OnPropertyChanged(nameof(OpenButtonIsEnabled));
+                        IsRunning = false;
+                    }
+                    RunningProjectsManager.Remove(project);
+                    Projects.Remove(project);
                     App.GlobalMessage(LanguageManager.Instance["DeleteSuccessTip"]);
-                    initList();
                 }
             }
         });
@@ -224,22 +203,12 @@ namespace AutoArchivePlus.ViewModel
         {
             if (obj is Project project)
             {
-                ProjectForm projectForm = new ProjectForm(true);
-                projectForm.Owner = App.GetMainWindow();
-                projectForm.loadData = () =>
+                var projectForm = new ProjectForm
                 {
-                    projectForm.Tag = project.Id;
-                    projectForm.dc.GameName = project.Name;
-                    projectForm.dc.GameInstallPath = project.InstallPath;
-                    projectForm.dc.GameArchivePath = project.ArchivePath;
-                    projectForm.dc.GameBackupPath = project.BackupPath;
-                    projectForm.gameName.Focus();
+                    Owner = App.GetMainWindow(),
+                    Project = project
                 };
-                if (projectForm.ShowDialog())
-                {
-                    initList();
-                }
-                GC.Collect();
+                projectForm.ShowDialog();
             }
         });
 
@@ -297,18 +266,14 @@ namespace AutoArchivePlus.ViewModel
 
         private void onExecuteError(Exception e)
         {
+            App.GlobalMessage(LanguageManager.Instance["GameOpenError"], MessageTypeEnum.ERROR);
         }
 
         private void onProjectClosed(Project project)
         {
-            Project pro = selected.DataContext as Project;
-            if (pro != null)
+            if (selected?.DataContext == project)
             {
-                if (pro.Equals(project))
-                {
-                    OpenButtonIsEnabled = true;
-                    IsRunning = false;
-                }
+                IsRunning = false;
             }
         }
         #endregion

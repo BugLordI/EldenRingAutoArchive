@@ -6,13 +6,11 @@
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
 using AutoArchive.DataBase;
+using AutoArchivePlus.WindowTools;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.IO;
-using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace AutoArchivePlus.Model
 {
@@ -24,31 +22,41 @@ namespace AutoArchivePlus.Model
         private String archivePath;
         private String backupPath;
         private String imageLocation;
+        private ImageSource icon;
         private List<Backup> backups;
         private bool isSelect;
 
-        public String Name { get => name; set => name = value; }
-        public String ArchivePath { get => archivePath; set => archivePath = value; }
-        public String BackupPath { get => backupPath; set => backupPath = value; }
-        public String InstallPath { get => installPath; set => installPath = value; }
-        public List<Backup> Backups { get => backups; set => backups = value; }
-        public string ImageLocation { get => imageLocation; set => imageLocation = value; }
-
-        [NotMapped]
-        public ImageSource Ico
+        public String Name
         {
-            get
+            get => name;
+            set
             {
-                if (File.Exists(ImageLocation) || (ImageLocation != null && ImageLocation.Contains("pack:")))
+                name = value;
+                if (icon is DrawingImage)
                 {
-                    return new BitmapImage(new Uri(ImageLocation));
+                    icon = null;
+                    OnPropertyChanged(nameof(Ico));
                 }
-                else
-                {
-                    return new BitmapImage(new Uri("pack://application:,,,/Resources/img/xinwang-ds3-ico.jpg"));
-                }
+                OnPropertyChanged();
             }
         }
+        public String ArchivePath { get => archivePath; set { archivePath = value; OnPropertyChanged(); } }
+        public String BackupPath { get => backupPath; set { backupPath = value; OnPropertyChanged(); } }
+        public String InstallPath { get => installPath; set => installPath = value; }
+        public List<Backup> Backups { get => backups; set => backups = value; }
+        public string ImageLocation
+        {
+            get => imageLocation;
+            set
+            {
+                imageLocation = value;
+                icon = null;
+                OnPropertyChanged(nameof(Ico));
+            }
+        }
+
+        [NotMapped]
+        public ImageSource Ico => icon ??= ProjectIcon.ForGame(ImageLocation, Name);
 
         [NotMapped]
         public bool IsSelect

@@ -5,6 +5,7 @@
  * Author:  BugZhang(BugLordl)
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
+using AutoArchivePlus.ViewModel;
 using System.Windows;
 
 namespace AutoArchivePlus.Forms
@@ -17,6 +18,12 @@ namespace AutoArchivePlus.Forms
         public AppSettingForm()
         {
             InitializeComponent();
+        }
+
+        private void ClearShortcut_Click(object sender, RoutedEventArgs e)
+        {
+            ((AppSettingViewModel)DataContext).AppSetting.QuickBackupKeyString = null;
+            ShortcutKeyTB.Focus();
         }
     }
 }

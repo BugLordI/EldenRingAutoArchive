@@ -124,13 +124,13 @@
     <value>Launch failed, app already started!</value>
   </data>
   <data name="MainFormTitle" xml:space="preserve">
-    <value>Archive Automatic Backup</value>
+    <value>AutoArchivePlus</value>
   </data>
   <data name="TitleBarDefaultName" xml:space="preserve">
     <value>TilteBar</value>
   </data>
   <data name="CloseAppConfirmation" xml:space="preserve">
-    <value>Are you sure you want to exit the Application?</value>
+    <value>Exiting stops automatic backups and disables the shortcut.</value>
   </data>
   <data name="MaximizeBtnName" xml:space="preserve">
     <value>Maximize</value>
@@ -145,25 +145,25 @@
     <value>Close</value>
   </data>
   <data name="OpenSelected" xml:space="preserve">
-    <value>OpenSelected</value>
+    <value>Manage saves</value>
   </data>
   <data name="StartProgramTogether" xml:space="preserve">
-    <value>StartProgramTogether</value>
+    <value>Launch game</value>
   </data>
   <data name="Morning" xml:space="preserve">
-    <value>Good Morning!</value>
+    <value>Good morning</value>
   </data>
   <data name="Noon" xml:space="preserve">
-    <value>Good Noon!</value>
+    <value>Good afternoon</value>
   </data>
   <data name="Afternoon" xml:space="preserve">
-    <value>Good Afternoon！</value>
+    <value>Good afternoon</value>
   </data>
   <data name="Evening" xml:space="preserve">
-    <value>Good Evening!</value>
+    <value>Good evening</value>
   </data>
   <data name="Setting" xml:space="preserve">
-    <value>Setting</value>
+    <value>Settings</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>About</value>
@@ -172,133 +172,142 @@
     <value>Home</value>
   </data>
   <data name="ListOfSupported" xml:space="preserve">
-    <value>List of supported:</value>
+    <value>My games</value>
   </data>
   <data name="ClickToAddNewGame" xml:space="preserve">
-    <value>Click here to add a new game</value>
+    <value>Add game</value>
   </data>
   <data name="NewProject" xml:space="preserve">
-    <value>New</value>
+    <value>Add game</value>
   </data>
   <data name="GameName" xml:space="preserve">
-    <value>GameName:</value>
+    <value>Game name</value>
   </data>
   <data name="GameInstallPath" xml:space="preserve">
-    <value>GameInstallPath:</value>
+    <value>Game file</value>
   </data>
   <data name="GameArchivePath" xml:space="preserve">
-    <value>GameArchivePath:</value>
+    <value>Save folder</value>
   </data>
   <data name="GameBackupPath" xml:space="preserve">
-    <value>GameBackupPath:</value>
+    <value>Backup folder</value>
   </data>
   <data name="ChooseGamePath" xml:space="preserve">
-    <value>ChooseGamePath</value>
+    <value>Browse…</value>
   </data>
   <data name="ChooseArchivePath" xml:space="preserve">
-    <value>ChooseArchivePath</value>
+    <value>Browse…</value>
   </data>
   <data name="ChooseBackupPath" xml:space="preserve">
-    <value>ChooseBackupPath</value>
+    <value>Browse…</value>
   </data>
   <data name="SaveProject" xml:space="preserve">
     <value>Save</value>
   </data>
   <data name="DataSavedSuccess" xml:space="preserve">
-    <value>Data saved success</value>
+    <value>Game saved</value>
   </data>
   <data name="ProjectNameCannotEmpty" xml:space="preserve">
-    <value>Project name cannot be empty</value>
+    <value>Enter a game name</value>
   </data>
   <data name="ProjectInstallPathCannotEmpty" xml:space="preserve">
-    <value>Project install path cannot be empty</value>
+    <value>Select the game executable</value>
   </data>
   <data name="ChooseDataSourcePath" xml:space="preserve">
-    <value>Please choose data-source(archive) path</value>
+    <value>Select the save folder</value>
   </data>
   <data name="ChooseBackupSavePath" xml:space="preserve">
-    <value>Please choose backup path</value>
+    <value>Select a backup folder</value>
   </data>
   <data name="IsRunning" xml:space="preserve">
-    <value>Is Running</value>
+    <value>View saves</value>
   </data>
   <data name="OpenProgramPath" xml:space="preserve">
-    <value>Open Install Path</value>
+    <value>Show game file</value>
   </data>
   <data name="OpenArchivePath" xml:space="preserve">
-    <value>Open Archive Path</value>
+    <value>Show save folder</value>
   </data>
   <data name="OpenBackupPath" xml:space="preserve">
-    <value>Open Backup Path</value>
+    <value>Show backup folder</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Delete</value>
   </data>
   <data name="DeleteProjectTip" xml:space="preserve">
-    <value>Are you sure to delete this item? The data will not be recoverable after deletion</value>
+    <value>Remove “{0}” and its backup history from the library? Save files and backups will stay on disk.</value>
   </data>
   <data name="DeleteSuccessTip" xml:space="preserve">
-    <value>Deleted Success</value>
+    <value>Game removed from the library</value>
   </data>
   <data name="CloseProjectTab" xml:space="preserve">
-    <value>Close</value>
+    <value>Close tab</value>
   </data>
   <data name="RemarkTextLabel" xml:space="preserve">
-    <value>Remark:</value>
+    <value>Note</value>
   </data>
   <data name="RemarkPlaceholder" xml:space="preserve">
-    <value>Input Remark</value>
+    <value>Add a note (optional)</value>
   </data>
   <data name="BackupButtonLabel" xml:space="preserve">
-    <value>Backup</value>
+    <value>Back up</value>
   </data>
   <data name="TimeIntervalLabel" xml:space="preserve">
-    <value>TimeInterval(Seconds)</value>
+    <value>Interval (s)</value>
   </data>
   <data name="StartTask" xml:space="preserve">
-    <value>Start Task</value>
+    <value>Auto backup</value>
   </data>
   <data name="RemarkCol" xml:space="preserve">
-    <value>Remark</value>
+    <value>Note</value>
   </data>
   <data name="DateCol" xml:space="preserve">
-    <value>Date</value>
+    <value>Backup time</value>
   </data>
   <data name="PathCol" xml:space="preserve">
     <value>Path</value>
   </data>
   <data name="OpCol" xml:space="preserve">
-    <value>Action</value>
+    <value>Actions</value>
   </data>
   <data name="RecoverAction" xml:space="preserve">
-    <value>Recover</value>
+    <value>Restore</value>
   </data>
   <data name="OpenPathAction" xml:space="preserve">
-    <value>Open Path</value>
+    <value>Show files</value>
   </data>
   <data name="DelateAction" xml:space="preserve">
     <value>Delete</value>
   </data>
   <data name="ArchiveRecoverTip" xml:space="preserve">
-    <value>Are you sure you want to restore using the archive of "{0}"?</value>
+    <value>Restore “{0}”? This overwrites matching save files. Close the game and back up your current progress first.</value>
+  </data>
+  <data name="BackupInsideSaveTip" xml:space="preserve">
+    <value>Choose a backup folder outside the save folder.</value>
+  </data>
+  <data name="BackupFailedTip" xml:space="preserve">
+    <value>Backup failed. Check that save files exist, are not in use, and the backup folder is writable.</value>
+  </data>
+  <data name="ArchiveRecoverFailedTip" xml:space="preserve">
+    <value>Restore incomplete. Check the backup, locked files and write permissions.</value>
   </data>
   <data name="ArchiveRecoverSuccessTip" xml:space="preserve">
-    <value>Archive recovery successful!</value>
+    <value>Save restored</value>
   </data>
   <data name="DeleteBackupTip" xml:space="preserve">
-    <value>Are you sure you want to delete the backup of "{0}"?</value>
+    <value>Permanently delete the backup files and history entry for “{0}”? This cannot be undone.</value>
   </data>
   <data name="DeleteBackupSuccessTip" xml:space="preserve">
-    <value>Delete backup successful!</value>
+    <value>Backup deleted</value>
   </data>
   <data name="OpenPathTip" xml:space="preserve">
     <value>Click to open path</value>
   </data>
   <data name="AutomaticallyCheckStartProgram" xml:space="preserve">
-    <value>Automatically check "And start the program"</value>
+    <value>Select “Launch game” by default in the library.</value>
   </data>
   <data name="AlwaysAskWhenExits" xml:space="preserve">
-    <value>Always ask when program exits</value>
+    <value>Ask before closing</value>
   </data>
   <data name="General" xml:space="preserve">
     <value>General</value>
@@ -313,52 +322,52 @@
     <value>Performance</value>
   </data>
   <data name="ShowEffectShadow" xml:space="preserve">
-    <value>ShowEffectShadow</value>
+    <value>Window shadows</value>
   </data>
   <data name="SettingRestartTip" xml:space="preserve">
-    <value>The settings have been updated. Do you want to restart the program?</value>
+    <value>Settings saved. Restart now to apply them?</value>
   </data>
   <data name="ShowEffectShadowHelpInfo" xml:space="preserve">
-    <value>Displaying the shadow of the main window will occupy a lot of GPU, choose to turn it on as needed</value>
+    <value>Window shadows increase GPU usage.</value>
   </data>
   <data name="InputOrSelect" xml:space="preserve">
-    <value>Input Or Select One Item</value>
+    <value>Type a name or select an installed Steam game</value>
   </data>
   <data name="RunnableProgram" xml:space="preserve">
-    <value>Runnable program</value>
+    <value>Executable files</value>
   </data>
   <data name="GameInstallPathNotExistTip" xml:space="preserve">
-    <value>Game path error: path does not exist</value>
+    <value>Game file not found. Check the path.</value>
   </data>
   <data name="GameArchivePathHelpInfoTip" xml:space="preserve">
     <value>Don’t know the archive path? Click to view</value>
   </data>
   <data name="QuickBackup" xml:space="preserve">
-    <value>QuickBackup</value>
+    <value>Quick backup</value>
   </data>
   <data name="EnableQuickBackup" xml:space="preserve">
-    <value>EnableQuickBackup</value>
+    <value>Enable quick backup</value>
   </data>
   <data name="ShortcutKeyTip" xml:space="preserve">
-    <value>ShortcutKey:</value>
+    <value>Shortcut</value>
   </data>
   <data name="QuickBackupRemark" xml:space="preserve">
-    <value>QuickBackup</value>
+    <value>Quick backup</value>
   </data>
   <data name="UpdateGameInfoLibary" xml:space="preserve">
-    <value>UpdateGameInfoLibary</value>
+    <value>Update local rules</value>
   </data>
   <data name="UpdateGameInfoLibaryToolTip" xml:space="preserve">
-    <value>When the game installation path cannot be automatically filled in or is filled incorrectly, click here to update and fix it</value>
+    <value>Update GamesSaveDirectory.json from GitHub</value>
   </data>
   <data name="UpdateGameInfoLiabaryTip" xml:space="preserve">
-    <value>The game information database will be updated soon. Do you want to continue?</value>
+    <value>Download and replace GamesSaveDirectory.json from GitHub? Your saved game paths will stay the same.</value>
   </data>
   <data name="AutoBackupRemark" xml:space="preserve">
-    <value>AutoBackup</value>
+    <value>Auto backup</value>
   </data>
   <data name="RightClickToSeeMore" xml:space="preserve">
-    <value>Right click to see more</value>
+    <value>Right-click for paths, editing or removal</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Edit</value>
@@ -367,15 +376,150 @@
     <value>Unexpected Error</value>
   </data>
   <data name="VersionCheckTip" xml:space="preserve">
-    <value>Click to download the new version</value>
+    <value>Check for updates</value>
   </data>
   <data name="NoUpdatesAvailable" xml:space="preserve">
-    <value>No updates available for the software</value>
+    <value>You’re up to date.</value>
   </data>
   <data name="UpdateCheck" xml:space="preserve">
-    <value>UpdateCheck</value>
+    <value>Check for updates</value>
   </data>
   <data name="UpdateCheckFail" xml:space="preserve">
-    <value>Update Checked Failed</value>
+    <value>Update check failed. Try again later.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="EditProject" xml:space="preserve">
+    <value>Edit game</value>
+  </data>
+  <data name="FindSaveFolder" xml:space="preserve">
+    <value>Find save folder</value>
+  </data>
+  <data name="GameExeHint" xml:space="preserve">
+    <value>Select or paste the game executable path (.exe)</value>
+  </data>
+  <data name="GameSaveHint" xml:space="preserve">
+    <value>Select the folder where the game saves your progress</value>
+  </data>
+  <data name="BackupFolderHint" xml:space="preserve">
+    <value>Choose a backup folder outside the save folder</value>
+  </data>
+  <data name="ShortcutKeyHelp" xml:space="preserve">
+    <value>Select the field and press a key or key combination.</value>
+  </data>
+  <data name="BackupHistory" xml:space="preserve">
+    <value>Backup history</value>
+  </data>
+  <data name="NoBackupHistory" xml:space="preserve">
+    <value>No backups yet</value>
+  </data>
+  <data name="FirstBackupHint" xml:space="preserve">
+    <value>Select Back up to save your current progress.</value>
+  </data>
+  <data name="BackupSaved" xml:space="preserve">
+    <value>Backup saved</value>
+  </data>
+  <data name="DeleteGame" xml:space="preserve">
+    <value>Remove game</value>
+  </data>
+  <data name="DeleteBackup" xml:space="preserve">
+    <value>Delete backup</value>
+  </data>
+  <data name="RestoreBackup" xml:space="preserve">
+    <value>Restore save</value>
+  </data>
+  <data name="GameInfoUpdated" xml:space="preserve">
+    <value>Local rules updated. Restart now to load new paths?</value>
+  </data>
+  <data name="GameInfoFailed" xml:space="preserve">
+    <value>Could not update the game list. Check your connection and file permissions.</value>
+  </data>
+  <data name="GameOpenError" xml:space="preserve">
+    <value>Could not start the game. Check the game path.</value>
+  </data>
+  <data name="CardHint" xml:space="preserve">
+    <value>Double-click to open. Right-click to manage games and paths.</value>
+  </data>
+  <data name="LibraryNavigation" xml:space="preserve">
+    <value>Workspace</value>
+  </data>
+  <data name="GameLibrary" xml:space="preserve">
+    <value>Game library</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="GameInfoTitle" xml:space="preserve">
+    <value>Game list</value>
+  </data>
+  <data name="Restart" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="NoGames" xml:space="preserve">
+    <value>Add your first game</value>
+  </data>
+  <data name="FirstGameHint" xml:space="preserve">
+    <value>Select an installed Steam game or choose a save folder manually.</value>
+  </data>
+  <data name="ManualBackup" xml:space="preserve">
+    <value>Manual backup</value>
+  </data>
+  <data name="NextBackup" xml:space="preserve">
+    <value>Next backup in</value>
+  </data>
+  <data name="LaunchGameOption" xml:space="preserve">
+    <value>Launch on open</value>
+  </data>
+  <data name="ExitConfirmationHint" xml:space="preserve">
+    <value>Remind me that closing the app stops automatic backups.</value>
+  </data>
+  <data name="ClearShortcut" xml:space="preserve">
+    <value>Clear shortcut</value>
+  </data>
+  <data name="SaveFileScope" xml:space="preserve">
+    <value>Back up matching files only  ·  {0}</value>
+  </data>
+  <data name="SaveFolderScope" xml:space="preserve">
+    <value>Back up this folder and its subfolders</value>
+  </data>
+  <data name="LocalGameMatch" xml:space="preserve">
+    <value>Save folder found using local rules.</value>
+  </data>
+  <data name="LookingUpSaves" xml:space="preserve">
+    <value>Looking for saves with Ludusavi. The first lookup downloads the manifest…</value>
+  </data>
+  <data name="NoSaveMatch" xml:space="preserve">
+    <value>No saves found. Save in the game first or choose a folder.</value>
+  </data>
+  <data name="ManifestMatch" xml:space="preserve">
+    <value>Save location found with Ludusavi.</value>
+  </data>
+  <data name="MultipleSaveMatches" xml:space="preserve">
+    <value>Ludusavi found several locations. Choose a save folder below.</value>
+  </data>
+  <data name="SelectSaveMatch" xml:space="preserve">
+    <value>Choose a matching save folder</value>
+  </data>
+  <data name="ManifestUnavailable" xml:space="preserve">
+    <value>Ludusavi is unavailable. You can still choose the paths manually.</value>
+  </data>
+  <data name="UpdatingManifest" xml:space="preserve">
+    <value>Updating the Ludusavi manifest…</value>
+  </data>
+  <data name="ManifestUpdated" xml:space="preserve">
+    <value>Ludusavi is up to date. Select a game to look up its paths.</value>
+  </data>
+  <data name="ManifestUpdateFailed" xml:space="preserve">
+    <value>Update failed. The previous manifest is unchanged. Check your connection.</value>
+  </data>
+  <data name="RefreshManifest" xml:space="preserve">
+    <value>Update Ludusavi</value>
+  </data>
+  <data name="ManifestHelp" xml:space="preserve">
+    <value>Download and cache Steam save rules from GitHub.</value>
   </data>
 </root>

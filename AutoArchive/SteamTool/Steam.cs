@@ -30,15 +30,16 @@ namespace SteamTool
         public static List<String> EXCLUDE = new List<String>() { "Steamworks Common Redistributables" };
         public static int steamUserId;
         public static String steamPath;
+        private static readonly string gameInfoPath = Path.Combine(AppContext.BaseDirectory, "GamesSaveDirectory.json");
 
         public static List<SteamAppInfo> GetInstalledApps()
         {
-            var appSaveInfos = readJson("GamesSaveDirectory.json", Encoding.UTF8).ToLookup(info => info.AppId);
             List<SteamAppInfo> steamAppInfos = new List<SteamAppInfo>();
             steamPath = GetSteamPath();
             steamUserId = GetSteamActiveUserId();
             if (!String.IsNullOrEmpty(steamPath))
             {
+                var appSaveInfos = readJson(gameInfoPath, Encoding.UTF8).ToLookup(info => info.AppId);
                 List<LibraryFolder> Installfolders = GetAppInstalledPath();
                 foreach (LibraryFolder folder in Installfolders)
                 {
@@ -48,9 +49,9 @@ namespace SteamTool
                         var fileList = Directory.EnumerateFiles(appPath, ACF_FILE, SearchOption.TopDirectoryOnly);
                         foreach (var file in fileList)
                         {
-                            var dic = SteamFilePaser.parseACF(file);
                             try
                             {
+                                var dic = SteamFilePaser.parseACF(file);
                                 if (EXCLUDE.Contains(dic["name"]))
                                 {
                                     continue;
@@ -77,10 +78,18 @@ namespace SteamTool
 
         public static void SaveGameInfos(String content)
         {
-            using (StreamWriter writer = new StreamWriter("GamesSaveDirectory.json", false))
+            ParseGameInfos(content);
+            File.WriteAllText(gameInfoPath, content);
+        }
+
+        private static List<AppConfiguration> ParseGameInfos(string content)
+        {
+            var games = JsonConvert.DeserializeObject<List<AppConfiguration>>(content);
+            if (games == null || games.Count == 0 || games.Any(game => string.IsNullOrWhiteSpace(game?.AppId)))
             {
-                writer.Write(content);
+                throw new InvalidDataException("Invalid GamesSaveDirectory.json");
             }
+            return games;
         }
         private static String GetSteamPath()
         {
@@ -104,7 +113,29 @@ namespace SteamTool
             {
                 return SteamFilePaser.parseVDF(appPath + LIBRARY_FOLDERS_VDF_FILE);
             }
-            return null;
+            return new List<LibraryFolder> { new LibraryFolder { Path = steamPath } };
+        }
+
+        internal static IEnumerable<uint> GetAccountIds()
+        {
+            if (steamUserId != 0)
+            {
+                yield return (uint)steamUserId;
+                yield break;
+            }
+
+            // Steam 退出后 ActiveUser 为 0，按本机 userdata 中的账号逐一查找。
+            string userdata = Path.Combine(steamPath, "userdata");
+            if (Directory.Exists(userdata))
+            {
+                foreach (var folder in Directory.EnumerateDirectories(userdata))
+                {
+                    if (uint.TryParse(Path.GetFileName(folder), out uint id))
+                    {
+                        yield return id;
+                    }
+                }
+            }
         }
 
         private static void infoFix(AppConfiguration appSaveInfo, SteamAppInfo steamAppInfo)
@@ -135,7 +166,7 @@ namespace SteamTool
                     {
                         if (savedPath.Contains("%Steam3AccountID%"))
                         {
-                            savedPath = savedPath.Replace("%Steam3AccountID%", steamUserId.ToString());
+                            savedPath = savedPath.Replace("%Steam3AccountID%", ((uint)steamUserId).ToString());
                         }
                     }
                 }
@@ -149,8 +180,7 @@ namespace SteamTool
             try
             {
                 string jsonContent = File.ReadAllText(jsonFile, encoding);
-                List<AppConfiguration> list = JsonConvert.DeserializeObject<List<AppConfiguration>>(jsonContent);
-                return list;
+                return ParseGameInfos(jsonContent);
             }
             catch
             {

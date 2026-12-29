@@ -18,77 +18,26 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid Width="Auto">
-        <DockPanel Width="Auto" Background="White" Opacity="0.9">
-            <Label VerticalAlignment="Center" Style="{x:Null}">
-                <Label.Content>
-                    <DockPanel>
-                        <Image 
-                            Width="25" 
-                            Height="25" 
-                            DockPanel.Dock="Left" 
-                            Source="{Binding Icon,  ElementName=Root}"
-                            Visibility="{Binding ShowIcon, ElementName=Root}"/>
-                        <TextBlock Text="{Binding Title, ElementName=Root}" 
-            DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#FF0078D4"/>
-                    </DockPanel>
-                </Label.Content>
-            </Label>
-            <DockPanel Height="Auto" HorizontalAlignment="Right" VerticalAlignment="Center" Width="Auto">
-                <Button
-                     ToolTip="{Binding MinimizeButtonToolTip,ElementName=Root}"
-                     WindowChrome.IsHitTestVisibleInChrome="True"
-                     x:Name="minimizeBtn"
-                     HorizontalContentAlignment="Center" 
-                     VerticalAlignment="Center" 
-                     VerticalContentAlignment="Center" 
-                     Visibility="{Binding ShowMinimize, ElementName=Root}" 
-                     Click="minimizeBtn_Click"
-                     Style="{StaticResource TitleBarBtn}"
-                     Height="39"
-                     Width="39"
-                     >
-                    <Label Style="{x:Null}" Width="24" Height="24" VerticalAlignment="Top" HorizontalAlignment="Center" HorizontalContentAlignment="Center" >
-                        <Line StrokeThickness="1" Stroke="#FF0078D4" X1="0" Y1="12" X2="24" Y2="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                    </Label>
-                </Button>
-                <Button
-                    ToolTip="{Binding MaximizeButtonToolTip,ElementName=Root}"
-                    WindowChrome.IsHitTestVisibleInChrome="True"
-                    x:Name="closeBtn"
-                    HorizontalContentAlignment="Center" 
-                    VerticalAlignment="Center" 
-                    VerticalContentAlignment="Center" 
-                    Visibility="{Binding ShowMaximize, ElementName=Root}" 
-                    Click="maximizeBtn_Click"
-                    Style="{StaticResource TitleBarBtn}"
-                    Height="39"
-                    Width="39" 
-                    >
-                    <Label Style="{x:Null}" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalAlignment="Center" VerticalContentAlignment="Center">
-                        <Rectangle StrokeThickness="1"  Stroke="#FF0078D4" Width="12" Height="12" />
-                    </Label>
-                </Button>
-                <Button
-                    ToolTip="{Binding CloseButtonToolTip,ElementName=Root}"
-                    WindowChrome.IsHitTestVisibleInChrome="True"
-                    x:Name="maximizeBtn"
-                    HorizontalContentAlignment="Center" 
-                    VerticalAlignment="Center" 
-                    VerticalContentAlignment="Center" 
-                    Visibility="{Binding ShowClose, ElementName=Root}" 
-                    Click="closeBtn_Click"
-                    Style="{StaticResource TitleBarCloseBtn}"
-                    Height="39"
-                    Width="39"
-                    >
-                    <Label Style="{x:Null}" VerticalAlignment="Center" Width="22" Height="22" Background="Transparent" VerticalContentAlignment="Center">
-                        <Label.Content>
-                            <Path StrokeThickness="1" Fill="#FF0078D4" Stroke="#FF0078D4" Data="M 0 0 L 24 24 M 0 24 L 24 0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                        </Label.Content>
-                    </Label>
-                </Button>
-            </DockPanel>
+    <Border Background="{Binding Background, ElementName=Root}">
+        <DockPanel Margin="23,0,0,0" TextElement.Foreground="#242D4B">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button x:Name="minimizeBtn" Click="minimizeBtn_Click" Style="{StaticResource TitleBarBtn}"
+                        Visibility="{Binding ShowMinimize, ElementName=Root}" Content="&#xE921;"
+                        AutomationProperties.Name="{Binding MinimizeButtonToolTip, ElementName=Root}"
+                        ToolTip="{Binding MinimizeButtonToolTip, ElementName=Root}" />
+                <Button x:Name="maximizeBtn" Click="maximizeBtn_Click" Style="{StaticResource TitleBarBtn}"
+                        Visibility="{Binding ShowMaximize, ElementName=Root}" Content="&#xE922;"
+                        AutomationProperties.Name="{Binding MaximizeButtonToolTip, ElementName=Root}"
+                        ToolTip="{Binding MaximizeButtonToolTip, ElementName=Root}" />
+                <Button x:Name="closeBtn" Click="closeBtn_Click" Style="{StaticResource TitleBarCloseBtn}"
+                        Visibility="{Binding ShowClose, ElementName=Root}" Content="&#xE8BB;"
+                        AutomationProperties.Name="{Binding [CloseBtnName], Source={x:Static language:LanguageManager.Instance}}"
+                        ToolTip="{Binding [CloseBtnName], Source={x:Static language:LanguageManager.Instance}}" />
+            </StackPanel>
+            <Image Width="22" Height="22" Margin="0,0,10,0"
+                   Source="{Binding Icon, ElementName=Root}" Visibility="{Binding ShowIcon, ElementName=Root}" />
+            <TextBlock VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" Text="{Binding Title, ElementName=Root}" />
         </DockPanel>
-    </Grid>
+    </Border>
 </UserControl>

@@ -36,15 +36,11 @@ namespace AutoArchivePlus.Forms
         public static readonly DependencyProperty deleteButtonCommandProperty;
         #endregion
 
-        private SolidColorBrush beforeEnter;
-
         private DispatcherTimer timer;
 
         private int timing = 0;
 
         private int taskInterval;
-
-        private double progressStep;
 
         static ProjectInfoPage()
         {
@@ -68,28 +64,24 @@ namespace AutoArchivePlus.Forms
             timer.Tick += Timer_Tick;
         }
 
-        private void self_Loaded(object sender, RoutedEventArgs e)
-        {
-        }
-
-
-        private void backupInfoPanel_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            dg.Height = backupInfoPanel.ActualHeight - 32 - 9;
-        }
-
         private void Timer_Tick(object sender, EventArgs e)
         {
+            timing++;
             if (timing == taskInterval)
             {
-                BackupButtonCommand?.Execute(LanguageManager.Instance["AutoBackupRemark"]);
                 timing = 0;
+                BackupButtonCommand?.Execute(LanguageManager.Instance["AutoBackupRemark"]);
             }
-            else
-            {
-                timing++;
-                progress.Value = timing / progressStep;
-            }
+            UpdateScheduleDisplay();
+        }
+
+        private void UpdateScheduleDisplay()
+        {
+            progress.Value = timing * 100.0 / taskInterval;
+            int remaining = taskInterval - timing;
+            countdown.Text = remaining < 3600
+                ? $"{remaining / 60:00}:{remaining % 60:00}"
+                : $"{remaining / 3600:00}:{remaining / 60 % 60:00}:{remaining % 60:00}";
         }
 
         #region properties
@@ -158,11 +150,11 @@ namespace AutoArchivePlus.Forms
         {
             get
             {
-                return (ObservableCollection<Object>)GetValue(projectIconProperty);
+                return (ObservableCollection<Object>)GetValue(backupsProperty);
             }
             set
             {
-                SetValue(projectIconProperty, value);
+                SetValue(backupsProperty, value);
             }
         }
 
@@ -217,69 +209,20 @@ namespace AutoArchivePlus.Forms
 
         #region events
 
-        private void onMouseEnter(object sender, MouseEventArgs e)
+        private void openPath_Click(object sender, RoutedEventArgs e)
         {
-            TextBlock textBlock = sender as TextBlock;
-            textBlock.Foreground = new SolidColorBrush(Color.FromRgb(64, 158, 255));
-        }
-
-        private void onMouseLeave(object sender, MouseEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            textBlock.Foreground = Brushes.Black;
-        }
-
-        private void OpButton_MouseEnter(object sender, MouseEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            beforeEnter = (SolidColorBrush)textBlock.Foreground;
-            textBlock.Foreground = new SolidColorBrush(Colors.Blue);
-        }
-
-        private void OpButton_MouseLeave(object sender, MouseEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            textBlock.Foreground = beforeEnter;
-        }
-
-        private void recoverBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            RecoverButtonCommand?.Execute(textBlock.Tag);
-        }
-
-        private void openPathBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            OpenPathButtonCommand?.Execute(textBlock.Tag);
-        }
-
-        private void deleteBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            DeleteButtonCommand?.Execute(textBlock.Tag);
-        }
-
-        private void openPath_MouseUp(object sender, MouseButtonEventArgs e)
-        {
-            TextBlock textBlock = sender as TextBlock;
-            OS.OpenAndSelect(textBlock.Tag as String);
+            OS.OpenAndSelect((string)((Button)sender).Content);
         }
 
         private void scheduledTask_Checked(object sender, RoutedEventArgs e)
         {
-            CheckBox checkBox = sender as CheckBox;
-            if ((bool)checkBox.IsChecked)
+            if (!int.TryParse(intervalText.Text, out taskInterval) || taskInterval <= 0)
             {
-                if (!int.TryParse(intervalText.Text, out taskInterval))
-                {
-                    intervalText.Text = "180";
-                    taskInterval = 180;
-                }
-                progress.Value = 0;
-                progressStep = taskInterval / 100.00;
-                timer.Start();
+                intervalText.Text = "180";
+                taskInterval = 180;
             }
+            UpdateScheduleDisplay();
+            timer.Start();
         }
 
         private void scheduledTask_UnChecked(object sender, RoutedEventArgs e)

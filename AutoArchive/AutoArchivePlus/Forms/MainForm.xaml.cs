@@ -10,7 +10,7 @@ using System;
 using System.Windows;
 using AutoArchivePlus.WindowTools;
 using Window = System.Windows.Window;
-using MessageBox = System.Windows.MessageBox;
+using System.Windows.Threading;
 using AutoArchivePlus.Common;
 using System.Windows.Media.Effects;
 using System.Windows.Media;
@@ -27,10 +27,12 @@ namespace AutoArchivePlus.Forms
     {
         private const int WM_SETCURSOR = 0x20;
         private static String hookId = "QuickBackUp";
+        private readonly DispatcherTimer messageTimer = new();
 
         public MainForm()
         {
             InitializeComponent();
+            messageTimer.Tick += HideMessage;
             titleBar.MinimizeButtonToolTip = LanguageManager.Instance["MinimizeBtnName"];
             titleBar.MaximizeButtonToolTip = LanguageManager.Instance["MaximizeBtnName"];
             titleBar.CloseButtonToolTip = LanguageManager.Instance["CloseBtnName"];
@@ -38,27 +40,39 @@ namespace AutoArchivePlus.Forms
 
         public void Message(String message, MessageTypeEnum messageType = MessageTypeEnum.INFO)
         {
-            switch (messageType)
+            Dispatcher.Invoke(() =>
             {
-                case MessageTypeEnum.ERROR: globalMessagePanel.ShowErrorMessage(message); break;
-                case MessageTypeEnum.WARNING: globalMessagePanel.ShowSuccessMessage(message); break;
-                case MessageTypeEnum.INFO:
-                default: globalMessagePanel.ShowSuccessMessage(message); break;
-            }
+                messageTimer.Stop();
+                (messageIcon.Text, messageIcon.Foreground) = messageType switch
+                {
+                    MessageTypeEnum.ERROR => ("\uEA39", Brushes.Firebrick),
+                    MessageTypeEnum.WARNING => ("\uE7BA", Brushes.DarkGoldenrod),
+                    _ => ("\uE73E", Brushes.SeaGreen)
+                };
+                messageText.Text = message;
+                globalMessagePanel.Visibility = Visibility.Visible;
+                messageTimer.Interval = TimeSpan.FromSeconds(messageType == MessageTypeEnum.ERROR ? 6 : 3);
+                messageTimer.Start();
+            });
+        }
+
+        private void HideMessage(object sender, EventArgs args)
+        {
+            messageTimer.Stop();
+            globalMessagePanel.Visibility = Visibility.Collapsed;
         }
 
         private void mainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             if(App.AppSetting.ShowEffectShadow)
             {
-                DropShadowEffect effect = new DropShadowEffect()
+                shadow.Effect = new DropShadowEffect
                 {
                     BlurRadius = 10,
-                    Opacity = 0.9,
-                    ShadowDepth = 0,
-                    Color = Color.FromRgb(245, 219, 163)
+                    Opacity = 0.24,
+                    ShadowDepth = 1,
+                    Color = Color.FromRgb(50, 50, 88)
                 };
-                this.Effect = effect;
             }
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             HwndSource.FromHwnd(hwnd).AddHook(new HwndSourceHook(WndProc));
@@ -104,15 +118,21 @@ namespace AutoArchivePlus.Forms
 
         private void mainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            KeyListener.RemoveKeyListener(hookId);
             if (App.AppSetting.AlwaysAskWhenExits)
             {
-                MessageBoxResult ret = MessageBox.Show(LanguageManager.Instance["CloseAppConfirmation"], LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (ret == MessageBoxResult.No)
+                if (!ConfirmDialog.Ask("Exit", LanguageManager.Instance["CloseAppConfirmation"]))
                 {
                     e.Cancel = true;
+                    return;
                 }
             }
+            messageTimer.Stop();
+            KeyListener.RemoveKeyListener(hookId);
+        }
+
+        private void grid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            grid.Clip = new RectangleGeometry(new Rect(e.NewSize), 13, 13);
         }
 
         private void mainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -120,8 +140,6 @@ namespace AutoArchivePlus.Forms
             Window window = sender as Window;
             if (window.WindowState == WindowState.Maximized)
             {
-                //this.MaxHeight = SystemParameters.MaximizedPrimaryScreenHeight;
-                //this.MaxWidth = SystemParameters.MaximizedPrimaryScreenWidth;
                 titleBar.MaximizeButtonToolTip = LanguageManager.Instance["RestoreBtnName"];
             }
             else

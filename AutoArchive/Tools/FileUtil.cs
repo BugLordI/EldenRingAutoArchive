@@ -6,6 +6,7 @@
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace AutoArchive.Tools
@@ -18,47 +19,59 @@ namespace AutoArchive.Tools
         private static readonly char[] invalidFileNameChars = Path.GetInvalidFileNameChars();
 
         /// <summary>
-        /// 复制目录下的所有文件以及子目录下的所有文件(包含子目录)
+        /// 复制目录或其中指定的文件，保留相对路径。
         /// </summary>
         /// <param name="sourcePath">源文件夹</param>
         /// <param name="destinationPath">目标文件夹</param>
         /// <param name="isOverwrite">目标文件已存在是否覆盖</param>
+        /// <param name="files">指定文件时仅复制匹配项，无匹配项时不创建空备份</param>
         /// <returns>是否复制成功</returns>
-        public static bool copyDirectory(String sourcePath, String destinationPath, bool isOverwrite = true)
+        public static bool copyDirectory(String sourcePath, String destinationPath, bool isOverwrite = true, IEnumerable<string> files = null)
         {
-            bool ret = false;
             try
             {
-                sourcePath = sourcePath.EndsWith(@"\") ? sourcePath : sourcePath + @"\";
-                destinationPath = destinationPath.EndsWith(@"\") ? destinationPath : destinationPath + @"\";
-                if (Directory.Exists(sourcePath))
+                if (!Directory.Exists(sourcePath))
                 {
-                    if (!Directory.Exists(destinationPath))
-                    {
-                        Directory.CreateDirectory(destinationPath);
-                    }
-                    foreach (String fls in Directory.GetFiles(sourcePath))
-                    {
-                        FileInfo flinfo = new FileInfo(fls);
-                        flinfo.CopyTo(destinationPath + flinfo.Name, isOverwrite);
-                    }
-                    foreach (String drs in Directory.GetDirectories(sourcePath))
-                    {
-                        DirectoryInfo drinfo = new DirectoryInfo(drs);
-                        if (!copyDirectory(drs, destinationPath + drinfo.Name, isOverwrite))
-                        {
-                            ret = false;
-                        }
-                    }
-                    ret = true;
+                    return false;
                 }
+                if (files != null)
+                {
+                    bool copied = false;
+                    foreach (string file in files)
+                    {
+                        var target = Path.Combine(destinationPath, Path.GetRelativePath(sourcePath, file));
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        File.Copy(file, target, isOverwrite);
+                        copied = true;
+                    }
+                    return copied;
+                }
+                Directory.CreateDirectory(destinationPath);
+                foreach (string file in Directory.EnumerateFiles(sourcePath))
+                {
+                    File.Copy(file, Path.Combine(destinationPath, Path.GetFileName(file)), isOverwrite);
+                }
+                foreach (string dir in Directory.EnumerateDirectories(sourcePath))
+                {
+                    if (!copyDirectory(dir, Path.Combine(destinationPath, Path.GetFileName(dir)), isOverwrite))
+                    {
+                        return false;
+                    }
+                }
+                return true;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                ret = false;
                 Console.WriteLine(ex);
+                return false;
             }
-            return ret;
+        }
+
+        public static bool IsInsideSaveFolder(string savePath, string backupPath)
+        {
+            string source = Path.GetFullPath(savePath).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string destination = Path.GetFullPath(backupPath).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            return destination.StartsWith(source, StringComparison.OrdinalIgnoreCase);
         }
 
         public static string SanitizePath(string path)
@@ -67,7 +80,8 @@ namespace AutoArchive.Tools
             {
                 path = path.Replace(invalidChar, ' ');
             }
-            return path;
+            path = path.TrimEnd(' ', '.');
+            return path.Length == 0 ? "_" : path;
         }
     }
 }

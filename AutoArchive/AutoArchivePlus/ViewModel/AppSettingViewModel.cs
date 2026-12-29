@@ -6,10 +6,10 @@
  * Url:     https://github.com/BugLordI/EldenRingAutoArchive
  */
 using AutoArchivePlus.Command;
+using AutoArchivePlus.Forms;
 using AutoArchivePlus.Language;
 using AutoArchivePlus.Mapper;
 using AutoArchivePlus.Model;
-using AutoArchivePlus.WindowTools;
 using AutoUpdaterDotNET;
 using KeyboardTool;
 using KeyboardTool.Enums;
@@ -18,7 +18,6 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using Tools;
 
@@ -33,17 +32,30 @@ namespace AutoArchivePlus.ViewModel
 
         private String hookId;
 
+        static AppSettingViewModel()
+        {
+            AutoUpdater.RunUpdateAsAdmin = false;
+            AutoUpdater.OpenDownloadPage = false;
+            AutoUpdater.ShowSkipButton = true;
+            AutoUpdater.ShowRemindLaterButton = true;
+            AutoUpdater.LetUserSelectRemindLater = true;
+            AutoUpdater.Synchronous = false;
+            AutoUpdater.UpdateMode = Mode.ForcedDownload;
+            AutoUpdater.CheckForUpdateEvent += OnUpdateChecked;
+        }
+
         public AppSettingViewModel()
         {
             AppSetting = App.AppSetting.DeepCopyByBinary();
-            if (Enum.TryParse<KeysEnum>(AppSetting.QuickBackupKeyCode.ToString(), out KeysEnum res))
+            if (AppSetting.QuickBackupKeyCode == (int)KeysEnum.NONE)
             {
-                AppSetting.QuickBackupKeyString = res.ToString();
+                AppSetting.QuickBackupKeyString = null;
             }
-            if (Enum.TryParse<ModifierKeysEnum>(AppSetting.QuickBackupModifierKeyCode.ToString(), out ModifierKeysEnum mk)
-                && mk != ModifierKeysEnum.NONE)
+            else
             {
-                AppSetting.QuickBackupKeyString = mk.ToString() + "+" + AppSetting.QuickBackupKeyString;
+                var key = (KeysEnum)AppSetting.QuickBackupKeyCode;
+                var modifier = (ModifierKeysEnum)AppSetting.QuickBackupModifierKeyCode;
+                AppSetting.QuickBackupKeyString = modifier == ModifierKeysEnum.NONE ? key.ToString() : $"{modifier}+{key}";
             }
             AppSetting.PropertyChanged += AppSetting_PropertyChanged;
         }
@@ -87,6 +99,7 @@ namespace AutoArchivePlus.ViewModel
             {
                 AppSetting.EnableQuickBackup = false;
                 AppSetting.QuickBackupKeyCode = (int)KeysEnum.NONE;
+                AppSetting.QuickBackupModifierKeyCode = (int)ModifierKeysEnum.NONE;
                 AppSetting.QuickBackupKeyString = null;
             }
             if (config == null)
@@ -103,16 +116,15 @@ namespace AutoArchivePlus.ViewModel
             }
             config.Content = JsonConvert.SerializeObject(AppSetting);
             dbContext.SaveChanges();
-            Panel panel = obj as Panel;
-            panel.ShowSuccessMessage(LanguageManager.Instance["DataSavedSuccess"]);
-            var result = MessageBox.Show(LanguageManager.Instance["SettingRestartTip"], 
-                LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (result == MessageBoxResult.Yes)
+            IsEnable = false;
+            if (ConfirmDialog.Ask("Restart", LanguageManager.Instance["SettingRestartTip"]))
             {
                 Process.Start(Process.GetCurrentProcess().MainModule.FileName);
                 Application.Current.Shutdown();
             }
         });
+
+        public Version AppVersion => typeof(App).Assembly.GetName().Version;
 
         public ICommand VersionClicked => new ControlCommand(_ =>
         {
@@ -121,45 +133,6 @@ namespace AutoArchivePlus.ViewModel
             {
                 try
                 {
-                    AutoUpdater.RunUpdateAsAdmin = false;
-                    AutoUpdater.OpenDownloadPage = false;
-                    AutoUpdater.ShowSkipButton = true;
-                    AutoUpdater.ShowRemindLaterButton = true;
-                    AutoUpdater.LetUserSelectRemindLater = true;
-                    AutoUpdater.Synchronous = true; // 同步模式，等待更新检查完成
-                    AutoUpdater.UpdateMode = Mode.ForcedDownload; // 强制下载模式
-                    AutoUpdater.CheckForUpdateEvent += (args) =>
-                    {
-                        Application.Current.Dispatcher.Invoke(() =>
-                        {
-                            if (args.Error != null)
-                            {
-                                MessageBox.Show(
-                                    $"{args.Error.Message}",
-                                    LanguageManager.Instance["UnexpectedErrorTip"],
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Error
-                                );
-                                return;
-                            }
-
-                            if (args.IsUpdateAvailable)
-                            {
-                                // 有更新可用
-                                AutoUpdater.ShowUpdateForm(args);
-                            }
-                            else
-                            {
-                                // 无更新
-                                MessageBox.Show(
-                                    LanguageManager.Instance["NoUpdatesAvailable"],
-                                    LanguageManager.Instance["UpdateCheck"],
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Information
-                                );
-                            }
-                        });
-                    };
                     AutoUpdater.Start(url);
                 }
                 catch
@@ -188,13 +161,37 @@ namespace AutoArchivePlus.ViewModel
             }
         });
 
+        private static void OnUpdateChecked(UpdateInfoEventArgs args)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                if (args.Error != null)
+                {
+                    MessageBox.Show(args.Error.Message, LanguageManager.Instance["UnexpectedErrorTip"],
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                else if (args.IsUpdateAvailable)
+                {
+                    AutoUpdater.ShowUpdateForm(args);
+                }
+                else
+                {
+                    MessageBox.Show(LanguageManager.Instance["NoUpdatesAvailable"], LanguageManager.Instance["UpdateCheck"],
+                        MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            });
+        }
+
         public ICommand SetShortcutKey => new ControlCommand(o =>
         {
             hookId ??= KeyboardFactory.OnKeyPressed(o =>
                 {
                     KeysEvent keysEvent = o as KeysEvent;
-                    if (keysEvent.KeysAction == KeysActionEnum.KEYDOWN
-                    || (keysEvent.KeysAction == KeysActionEnum.WM_SYSKEYDOWN))
+                    if (keysEvent.Key is KeysEnum.TAB or KeysEnum.ESCAPE)
+                    {
+                        return;
+                    }
+                    if (keysEvent.KeysAction is KeysActionEnum.KEYDOWN or KeysActionEnum.WM_SYSKEYDOWN)
                     {
                         AppSetting.QuickBackupKeyString = keysEvent.Key.ToString();
                         AppSetting.QuickBackupKeyCode = (int)keysEvent.Key;

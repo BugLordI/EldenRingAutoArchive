@@ -7,10 +7,13 @@
  */
 using AutoArchive.Tools;
 using AutoArchivePlus.Command;
+using AutoArchivePlus.Common;
+using AutoArchivePlus.Forms;
 using AutoArchivePlus.Language;
 using AutoArchivePlus.Mapper;
 using AutoArchivePlus.Model;
 using Microsoft.EntityFrameworkCore;
+using SteamTool;
 using System;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -35,7 +38,7 @@ namespace AutoArchivePlus.ViewModel
 
         public MainFormViewModel()
         {
-            RunningProjectsManager.OnRunningSubscribe(OnRunningProject);
+            RunningProjectsManager.OnRunningSubscribe(OnChangedProject);
             RunningProjectsManager.OnChangedSubscribe(OnChangedProject);
             MainFormTitle = LanguageManager.Instance["MainFormTitle"];
         }
@@ -107,39 +110,53 @@ namespace AutoArchivePlus.ViewModel
 
         public ICommand BackupCommand => new ControlCommand(obj =>
         {
-            if (CurrentProject != null)
+            if (CurrentProject == null)
             {
-                DateTime now = DateTime.Now;
-                String dirName = FileUtil.SanitizePath(CurrentProject.Name);
-                String desPath = Path.Combine(CurrentProject.BackupPath, dirName, now.ToString("yyyyMMddHHmmss"));
-                Backup backup = new Backup()
-                {
-                    Id = Guid.NewGuid().ToString(),
-                    Path = desPath,
-                    Remark = obj as string,
-                    ProjectId = CurrentProject.Id,
-                    DateTimeStamp = DateUtil.toUnixTimestamp(now),
-                };
-                if (FileUtil.copyDirectory(CurrentProject.ArchivePath, desPath))
-                {
-                    using DBContext dbContext = new();
-                    dbContext.Backups.Add(backup);
-                    dbContext.SaveChanges();
-                }
-                readBackups(CurrentProject.Id);
+                return;
             }
+
+            DateTime now = DateTime.Now;
+            string destination = GetBackupDirectory(CurrentProject, now);
+            if (FileUtil.IsInsideSaveFolder(CurrentProject.ArchivePath, destination))
+            {
+                App.GlobalMessage(LanguageManager.Instance["BackupInsideSaveTip"], MessageTypeEnum.ERROR);
+                return;
+            }
+            using DBContext dbContext = new();
+            var patterns = dbContext.GetSavePatterns(CurrentProject.Id);
+            var files = patterns == null ? null : new SaveLocation(CurrentProject.ArchivePath, patterns).GetFiles();
+            if (!FileUtil.copyDirectory(CurrentProject.ArchivePath, destination, files: files))
+            {
+                App.GlobalMessage(LanguageManager.Instance["BackupFailedTip"], MessageTypeEnum.ERROR);
+                return;
+            }
+            dbContext.Backups.Add(new Backup
+            {
+                Id = Guid.NewGuid().ToString(),
+                Path = destination,
+                Remark = obj as string,
+                ProjectId = CurrentProject.Id,
+                DateTimeStamp = DateUtil.toUnixTimestamp(now)
+            });
+            dbContext.SaveChanges();
+            readBackups(CurrentProject.Id);
+            App.GlobalMessage(LanguageManager.Instance["BackupSaved"]);
         });
 
         public ICommand RecoverCommand => new ControlCommand(obj =>
         {
             if (obj is Backup backup)
             {
-                var result = MessageBox.Show(String.Format(LanguageManager.Instance["ArchiveRecoverTip"], backup.Remark),
-                                  LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (result == MessageBoxResult.Yes)
+                if (ConfirmDialog.Ask("RestoreBackup", FormatBackupPrompt("ArchiveRecoverTip", backup), true))
                 {
-                    FileUtil.copyDirectory(backup.Path, CurrentProject.ArchivePath);
-                    App.GlobalMessage(LanguageManager.Instance["ArchiveRecoverSuccessTip"]);
+                    if (FileUtil.copyDirectory(backup.Path, CurrentProject.ArchivePath))
+                    {
+                        App.GlobalMessage(LanguageManager.Instance["ArchiveRecoverSuccessTip"]);
+                    }
+                    else
+                    {
+                        App.GlobalMessage(LanguageManager.Instance["ArchiveRecoverFailedTip"], MessageTypeEnum.ERROR);
+                    }
                 }
             }
         });
@@ -156,9 +173,7 @@ namespace AutoArchivePlus.ViewModel
         {
             if (obj is Backup backup)
             {
-                var result = MessageBox.Show(String.Format(LanguageManager.Instance["DeleteBackupTip"], backup.Remark),
-                                 LanguageManager.Instance["Tip"], MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (result == MessageBoxResult.Yes)
+                if (ConfirmDialog.Ask("DeleteBackup", FormatBackupPrompt("DeleteBackupTip", backup), true))
                 {
                     DirectoryInfo dir = new DirectoryInfo(backup.Path);
                     if (dir.Exists)
@@ -177,19 +192,36 @@ namespace AutoArchivePlus.ViewModel
 
         #region private Methods
 
-        private void OnRunningProject(Project project)
+        private static string FormatBackupPrompt(string key, Backup backup)
         {
-            ShowProjectInfo = true;
-            CurrentProject = project;
-            MainFormTitle = LanguageManager.Instance["MainFormTitle"] + $"--{project.Name}";
-            readBackups(project.Id);
+            string label = DateUtil.getDateTime(backup.DateTimeStamp).ToString("yyyy-MM-dd HH:mm:ss");
+            if (!string.IsNullOrWhiteSpace(backup.Remark))
+            {
+                label += " · " + backup.Remark;
+            }
+            return string.Format(LanguageManager.Instance[key], label);
+        }
+
+        private static string GetBackupDirectory(Project project, DateTime now)
+        {
+            string path = Path.Combine(project.BackupPath, FileUtil.SanitizePath(project.Name), now.ToString("yyyyMMddHHmmss"));
+            string destination = path;
+            for (int i = 2; Directory.Exists(destination); i++)
+            {
+                destination = $"{path}-{i}";
+            }
+            return destination;
         }
 
         private void OnChangedProject(Project project)
         {
-            ShowProjectInfo = project.Name != LanguageManager.Instance["Home"];
-            CurrentProject = project;
-            MainFormTitle = LanguageManager.Instance["MainFormTitle"] + $"--{project.Name}";
+            ShowProjectInfo = project.Id != Constant.HOME_PAGE_ID;
+            CurrentProject = ShowProjectInfo ? project : null;
+            MainFormTitle = LanguageManager.Instance["MainFormTitle"];
+            if (ShowProjectInfo)
+            {
+                MainFormTitle += $"  ·  {project.Name}";
+            }
             readBackups(project.Id);
         }
 
@@ -204,7 +236,8 @@ namespace AutoArchivePlus.ViewModel
             using DBContext dbContext = new();
             var history = dbContext.Backups.AsNoTracking()
                 .Where(backup => backup.ProjectId == id)
-                .OrderByDescending(backup => backup.DateTimeStamp);
+                .OrderByDescending(backup => backup.DateTimeStamp)
+                .ThenByDescending(backup => backup.Path);
             Backups = new ObservableCollection<Object>(history);
         }
 
