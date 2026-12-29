@@ -1,5 +1,15 @@
 # 老贼的游戏盒 Plus
 
+<p align="center">
+    <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF%20%E9%BB%91%E5%A4%9C%E5%90%9B%E4%B8%B4-ELDEN%20RING%20NIGHTREIGN-4069E0" alt="艾尔登法环 黑夜君临 · ELDEN RING NIGHTREIGN">
+    <img src="https://img.shields.io/badge/%E9%BB%91%E7%A5%9E%E8%AF%9D%EF%BC%9A%E6%82%9F%E7%A9%BA-Black%20Myth%3A%20Wukong-lightgray" alt="黑神话：悟空 · Black Myth: Wukong">
+    <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF-Elden%20Ring-gold" alt="艾尔登法环 · Elden Ring">
+    <br>
+    <img src="https://img.shields.io/badge/%E9%BB%91%E6%9A%97%E4%B9%8B%E9%AD%82-Dark%20Souls-black" alt="黑暗之魂 · Dark Souls">
+    <img src="https://img.shields.io/badge/%E5%8F%AA%E7%8B%BC%EF%BC%9A%E5%BD%B1%E9%80%9D%E4%BA%8C%E5%BA%A6-Sekiro%3A%20Shadows%20Die%20Twice-orange" alt="只狼：影逝二度 · Sekiro: Shadows Die Twice">
+    <img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB-Lords%20of%20the%20Fallen-darkblue" alt="堕落之主 · Lords of the Fallen">
+</p>
+
 AutoArchivePlus 是一款 Windows 游戏存档备份工具。挑战首领前可以按 `F12` 保存一份进度，也可以按设定的时间间隔备份。备份目录按游戏名称和时间命名，恢复时可以根据日期和备注选择进度。
 
 [下载安装包](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest) · [下载 .NET 8 桌面运行时](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0) · [反馈问题](https://github.com/BugLordI/EldenRingAutoArchive/issues)
@@ -19,7 +29,7 @@ AutoArchivePlus 是一款 Windows 游戏存档备份工具。挑战首领前可�
 | 存档路径 | 游戏实际写入进度的文件夹。工具会复制整个目录及其子目录 |
 | 备份路径 | 存放各次备份的独立文件夹，默认为 `%USERPROFILE%\AutoArchive`。请选在存档目录之外 |
 
-工具会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)填写 Steam 游戏的路径。若路径为空或与本机不符，可手动选择或点击 **更新游戏信息库**。
+工具会尝试根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)填写 Steam 游戏的路径。《黑神话：悟空》需要手动选择游戏和存档路径。其他游戏若未能自动填写，可手动选择或点击 **更新游戏信息库**。
 
 ## 备份与恢复
 
