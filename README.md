@@ -24,13 +24,13 @@
 ## 游戏与存档路径
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%E9%BB%91%E7%A5%9E%E8%AF%9D%EF%BC%9A%E6%82%9F%E7%A9%BA-Black%20Myth%3A%20Wukong-E8BF83?labelColor=263744&amp;style=flat-square" alt="黑神话：悟空 · Black Myth: Wukong">
-  <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF%20%E9%BB%91%E5%A4%9C%E5%90%9B%E4%B8%B4-ELDEN%20RING%20NIGHTREIGN-E8BF83?labelColor=263744&amp;style=flat-square" alt="艾尔登法环 黑夜君临 · ELDEN RING NIGHTREIGN">
-  <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF-Elden%20Ring-E8BF83?labelColor=263744&amp;style=flat-square" alt="艾尔登法环 · Elden Ring">
+  <img src="https://img.shields.io/badge/%E9%BB%91%E7%A5%9E%E8%AF%9D%EF%BC%9A%E6%82%9F%E7%A9%BA-Black%20Myth%3A%20Wukong-lightgray?style=flat-square" alt="黑神话：悟空 · Black Myth: Wukong">
+  <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF%20%E9%BB%91%E5%A4%9C%E5%90%9B%E4%B8%B4-ELDEN%20RING%20NIGHTREIGN-4069E0?style=flat-square" alt="艾尔登法环 黑夜君临 · ELDEN RING NIGHTREIGN">
+  <img src="https://img.shields.io/badge/%E8%89%BE%E5%B0%94%E7%99%BB%E6%B3%95%E7%8E%AF-Elden%20Ring-gold?style=flat-square" alt="艾尔登法环 · Elden Ring">
   <br>
-  <img src="https://img.shields.io/badge/%E9%BB%91%E6%9A%97%E4%B9%8B%E9%AD%82-Dark%20Souls-E8BF83?labelColor=263744&amp;style=flat-square" alt="黑暗之魂 · Dark Souls">
-  <img src="https://img.shields.io/badge/%E5%8F%AA%E7%8B%BC%EF%BC%9A%E5%BD%B1%E9%80%9D%E4%BA%8C%E5%BA%A6-Sekiro%3A%20Shadows%20Die%20Twice-E8BF83?labelColor=263744&amp;style=flat-square" alt="只狼：影逝二度 · Sekiro: Shadows Die Twice">
-  <img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB-Lords%20of%20the%20Fallen-E8BF83?labelColor=263744&amp;style=flat-square" alt="堕落之主 · Lords of the Fallen">
+  <img src="https://img.shields.io/badge/%E9%BB%91%E6%9A%97%E4%B9%8B%E9%AD%82-Dark%20Souls-black?style=flat-square" alt="黑暗之魂 · Dark Souls">
+  <img src="https://img.shields.io/badge/%E5%8F%AA%E7%8B%BC%EF%BC%9A%E5%BD%B1%E9%80%9D%E4%BA%8C%E5%BA%A6-Sekiro%3A%20Shadows%20Die%20Twice-orange?style=flat-square" alt="只狼：影逝二度 · Sekiro: Shadows Die Twice">
+  <img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB-Lords%20of%20the%20Fallen-darkblue?style=flat-square" alt="堕落之主 · Lords of the Fallen">
 </p>
 
 AutoArchivePlus 会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)尝试填写 Steam 游戏的路径。《黑神话：悟空》需要手动选择路径。其他游戏若未能自动填写，可点击「更新游戏信息库」或手动选择。
