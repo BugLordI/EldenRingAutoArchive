@@ -3,25 +3,39 @@
 </h1>
 
 <p align="center">
-  在 Windows 上管理游戏存档。按 <kbd>F12</kbd> 备份当前进度，按时间或备注找回存档。
+  在 Windows 上管理游戏存档，按时间或备注找回进度。
 </p>
 
 <p align="center">
-  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/latest"><strong>下载 Plus</strong></a>
+  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchiveNext-1.0.0.0"><strong>下载 Next</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchivePlus-2.1.0.0"><strong>下载 Plus</strong></a>
   &nbsp; · &nbsp;
   <a href="https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0">运行环境</a>
   &nbsp; · &nbsp;
   <a href="https://github.com/BugLordI/EldenRingAutoArchive/issues">反馈问题</a>
 </p>
 
-## 快速开始
+## AutoArchive Next
 
-1. **安装工具**　安装 [.NET 8 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0)，再运行[发布页](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest)中的 `AutoArchivePlus-*-setup.exe`。
+Next 提供深浅两种主题。打开游戏库，选择已安装的 Steam 游戏或手动填写存档目录。选中游戏后，点击「立即备份」或按 <kbd>F9</kbd> 保存进度。开启「定时备份」后，倒计时针对当前选中的游戏。
+
+在「备份回放」中用左右方向键切换记录，或到「全部记录」按备注、日期和备份方式筛选。恢复前请退出游戏并备份当前进度。恢复会覆盖同名文件，保留其他文件。
+
+「软件设置」中的「备份时截取游戏窗口」默认关闭。开启后，请在「游戏与存档目录」中选好实际运行的游戏程序。没有可用画面时显示内置插画，记录标有「无截图」。
+
+Next 与 Plus 可分别安装。Next 的游戏库与设置保存在 `%LOCALAPPDATA%\AutoArchiveNext`，默认备份目录为 `%USERPROFILE%\AutoArchive\Next\游戏名`。首次使用 Next 时请添加游戏。
+
+运行 Next 需要 Windows x64、[.NET 8 桌面运行时](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0) 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。
+
+## AutoArchive Plus 快速开始
+
+1. **安装工具**　安装 [.NET 8 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0)，再运行[Plus 发布页](https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchivePlus-2.1.0.0)中的 `AutoArchivePlus-*-setup.exe`。
 2. **添加游戏**　在游戏库点击「添加游戏」。选择已安装的 Steam 游戏或输入游戏名称，核对路径后保存。
 3. **管理存档**　双击游戏，或选中后点击「管理存档」。如需运行游戏，先勾选「同时启动游戏」。
 4. **备份进度**　输入备注，例如「王城首领战前」，点击「备份」。在新记录上点击「打开路径」，核对存档文件。
 
-## 游戏与存档路径
+### 游戏与存档路径
 
 <p align="center">
   <img src="https://img.shields.io/badge/%E9%BB%91%E7%A5%9E%E8%AF%9D%EF%BC%9A%E6%82%9F%E7%A9%BA-Black%20Myth%3A%20Wukong-lightgray?style=flat-square" alt="黑神话：悟空 · Black Myth: Wukong">
@@ -48,9 +62,9 @@
 | **存档路径** | 游戏写入进度的文件夹 |
 | **备份路径** | 存档目录以外的独立文件夹，默认位置为 `%USERPROFILE%\AutoArchive` |
 
-## 备份与恢复
+### 备份与恢复
 
-### 选择备份方式
+#### 选择备份方式
 
 | 方式 | 操作 |
 | :--- | :--- |
@@ -58,19 +72,19 @@
 | **快捷备份** | 默认按 <kbd>F12</kbd>。可在「设置 → 快捷备份」中修改，保存后重启工具生效 |
 | **定时备份** | 设置间隔并打开「定时备份」，默认间隔为 180 秒。保持工具运行并选中目标游戏，可查看下次备份的倒计时 |
 
-### 恢复指定进度
+#### 恢复指定进度
 
 先退出游戏并备份当前进度。在历史记录中按日期和备注找到目标存档，点击「打开路径」核对文件，再点击「恢复」并确认。
 
 > [!IMPORTANT]
 > 恢复会覆盖同名文件，保留存档目录中的其他文件。使用云存档时，请核对同步方向，避免云端覆盖刚恢复的进度。
 
-### 管理备份文件
+#### 管理备份文件
 
 - **删除单条备份**会同时删除记录和对应的备份目录。
 - **移除游戏**会清除列表中的游戏和备份记录，原存档和已备份的文件都保留在磁盘上。在游戏库右键游戏或点击该行的「…」即可管理游戏。
 
-## 在线更新
+### 在线更新
 
 - **更新程序**　在「设置」左下角点击「检查更新」。发现新版后，按提示从 [GitHub Releases](https://github.com/BugLordI/EldenRingAutoArchive/releases/latest) 下载安装包。
 - **更新 Ludusavi**　在添加或编辑游戏时点击「更新 Ludusavi」，然后重新选择游戏。Windows 版 Steam 游戏的存档规则缓存在 `%LOCALAPPDATA%\AutoArchivePlus` 目录的 `Ludusavi.json` 中。
@@ -78,7 +92,7 @@
 
 ## 从源码构建
 
-在 Visual Studio 中安装 **.NET 桌面开发** 工作负载和 .NET 8 SDK。使用开发者 PowerShell 获取最新源码并构建。
+在 Visual Studio 中安装 **.NET 桌面开发** 工作负载和 .NET 8 SDK。构建 Next 还需要 Node.js 20.19 起的 20.x 版本或 22.12 及以上版本，并安装 npm，首次构建会自动安装前端依赖。使用开发者 PowerShell 获取源码并构建。
 
 ```powershell
 git clone --depth 1 --branch master https://github.com/BugLordI/EldenRingAutoArchive.git
@@ -86,9 +100,19 @@ Set-Location -LiteralPath .\EldenRingAutoArchive
 MSBuild.exe .\AutoArchive\AutoArchive.sln -restore -p:Configuration=Release
 ```
 
-在 Visual Studio 中调试时，打开 [AutoArchive.sln](AutoArchive/AutoArchive.sln)，将 `AutoArchivePlus` 设为启动项目。
+在 Visual Studio 中调试时，打开 [AutoArchive.sln](AutoArchive/AutoArchive.sln)，按需选择 `AutoArchiveNext` 或 `AutoArchivePlus` 作为启动项目。
 
-生成 Windows x64 安装包时，安装 Inno Setup 6.6.1，将 `ISCC.exe` 所在目录加入 PATH，然后执行以下命令。安装包输出到 `AutoArchive\AutoArchivePlus\bin\Release`。
+生成 Windows x64 安装包时，安装 Inno Setup 6.6.1，将 `ISCC.exe` 所在目录加入 PATH。安装包输出到相应项目的 `bin\Release` 目录。
+
+### Next
+
+```powershell
+dotnet test .\AutoArchive\AutoArchiveNext.Tests\AutoArchiveNext.Tests.csproj -c Release
+dotnet publish .\AutoArchive\AutoArchiveNext\AutoArchiveNext.csproj -c Release -p:PublishProfile=FolderProfile
+ISCC.exe .\AutoArchive\AutoArchiveNext\AutoArchiveNext.iss
+```
+
+### Plus
 
 ```powershell
 MSBuild.exe .\AutoArchive\AutoArchivePlus\AutoArchivePlus.csproj -restore -t:Publish -p:Configuration=Release -p:PublishProfile=FolderProfile

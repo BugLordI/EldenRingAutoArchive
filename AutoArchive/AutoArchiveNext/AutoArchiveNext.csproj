@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Product>AutoArchive Next</Product>
+    <Version>1.0.0.0</Version>
+    <Authors>BugLordI</Authors>
+    <Company>BugLordI</Company>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/BugLordI/EldenRingAutoArchive</PackageProjectUrl>
+    <ApplicationIcon>AutoArchiveNext.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Web\node_modules\**;Web\dist\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2592.51" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.8" />
+    <ProjectReference Include="..\SteamTool\SteamTool.csproj" />
+    <Compile Include="..\Tools\FileUtil.cs" Link="Tools\FileUtil.cs" />
+    <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt;$(PkgMicrosoft_Web_WebView2)\NOTICE.txt"
+          Link="licenses\WebView2-%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <WebSource Include="Web\src\**\*;Web\index.html;Web\*.json;Web\vite.config.*" />
+  </ItemGroup>
+  <Target Name="RestoreWeb" Inputs="Web\package-lock.json;Web\package.json"
+          Outputs="Web\node_modules\.package-lock.json">
+    <Exec WorkingDirectory="Web" Command="npm ci --no-audit --no-fund" />
+  </Target>
+  <Target Name="BuildWeb" DependsOnTargets="RestoreWeb" Inputs="@(WebSource)" Outputs="Web\dist\index.html">
+    <Exec WorkingDirectory="Web" Command="npm run build" />
+  </Target>
+  <Target Name="IncludeWeb" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildWeb"
+          Condition="'$(SkipWebBuild)' != 'true' And '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <WebOutput Include="Web\dist\**\*" />
+      <Content Include="Web\node_modules\vue\LICENSE" Link="licenses\Vue-LICENSE.txt"
+               CopyToPublishDirectory="PreserveNewest" />
+      <Content Include="@(WebOutput)" Link="web\%(WebOutput.RecursiveDir)%(WebOutput.Filename)%(WebOutput.Extension)"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

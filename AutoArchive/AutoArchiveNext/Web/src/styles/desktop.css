@@ -1,0 +1,34 @@
+#app{height:100%}
+img{-webkit-user-drag:none}
+.theater>.blank{height:auto;min-height:0}
+.winbar{touch-action:none}
+.stage .frame-label .wrap{white-space:normal}
+.dock .snap input:disabled{opacity:.64}
+#message .failure-link{border:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+#message.in-title .failure-link{font-weight:500;padding-inline:0}
+#message button:focus-visible{outline-color:currentColor}
+#message.compact-title>.row:has(.failure-link){padding-left:.4rem}
+dialog .tools input[type=date]{width:auto}
+dialog .form-error{margin:0 1.45rem 1rem;padding:.64rem .8rem;border-radius:var(--r);background:color-mix(in srgb,var(--red) 10%,var(--surface));font-size:.94rem;max-height:22vh;overflow:auto;flex-shrink:0}
+dialog[data-mode=add],dialog[data-mode=folders]{width:min(540px,94vw)}
+dialog .game-head{display:flex;gap:1.25rem;margin-bottom:1.2rem}
+.cover-pick{position:relative;width:4.7rem;aspect-ratio:2/3;overflow:hidden;border-radius:var(--r);color:var(--muted);background:var(--bg);border:1px solid var(--line);flex:none}
+.cover-pick img{position:absolute;inset:0;width:100%;height:100%}
+.cover-pick:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.game-head .field{margin-bottom:.35rem}
+.cover-actions{gap:.72rem}
+.cover-actions button{font-size:.92rem;color:var(--accent);min-height:2.1rem;flex:none;border-radius:var(--r)}
+.cover-actions .btn{padding:.25rem .65rem;background:var(--wash)}
+.steam-import{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;padding:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);margin-bottom:1rem;font-size:.93rem}
+.steam-import .value{background:var(--surface);flex:1 1 11rem}
+.steam-import .text{margin-top:0}
+.missing-folder{margin-bottom:1rem}
+.path-field small{margin-top:.1rem}
+.path-field .btn{min-height:2.66rem}
+.path-field .value{height:2.66rem}
+.path-field .value::placeholder{font-size:.92rem}
+@media(max-width:660px){
+  .game-head{gap:.8rem}
+  .cover-actions{gap:.4rem}
+  .cover-actions button{font-size:.86rem}
+}
