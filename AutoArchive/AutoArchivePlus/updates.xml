@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <item>
-	<version>2.0.2.1</version>
-	<url>https://github.com/BugLordI/EldenRingAutoArchive/releases/download/AutoArchivePlus-2.0.2.1/AutoArchivePlus-2.0.2.1-setup.exe</url>
-	<changelog>https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchivePlus-2.0.2.1</changelog>
+	<version>2.1.0.0</version>
+	<url>https://github.com/BugLordI/EldenRingAutoArchive/releases/download/AutoArchivePlus-2.1.0.0/AutoArchivePlus-2.1.0.0-setup.exe</url>
+	<changelog>https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchivePlus-2.1.0.0</changelog>
 	<mandatory>false</mandatory>
 	<description>
 		<![CDATA[
 <ul>
-    <li>支持异常详细信息显示</li>
+    <li>接入 Ludusavi Manifest，自动查找 Steam 游戏存档，支持按文件规则备份。</li>
+    <li>重新设计浅色游戏库和存档页，修复定时备份进度条裁切及图标占用问题。</li>
+    <li>阻止备份目录递归复制，移除游戏时保留磁盘上的备份文件。</li>
 </ul>
 ]]>
 	</description>
