@@ -31,6 +31,9 @@
   <img src="https://img.shields.io/badge/%E9%BB%91%E6%9A%97%E4%B9%8B%E9%AD%82-Dark%20Souls-black?style=flat-square" alt="黑暗之魂 · Dark Souls">
   <img src="https://img.shields.io/badge/%E5%8F%AA%E7%8B%BC%EF%BC%9A%E5%BD%B1%E9%80%9D%E4%BA%8C%E5%BA%A6-Sekiro%3A%20Shadows%20Die%20Twice-orange?style=flat-square" alt="只狼：影逝二度 · Sekiro: Shadows Die Twice">
   <img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB-Lords%20of%20the%20Fallen-darkblue?style=flat-square" alt="堕落之主 · Lords of the Fallen">
+  <br>
+  <a href="https://store.steampowered.com/app/4767480/Lords_of_the_Fallen_II/"><img src="https://img.shields.io/badge/%E5%A0%95%E8%90%BD%E4%B9%8B%E4%B8%BB%20II-Lords%20of%20the%20Fallen%20II-A53226?style=flat-square" alt="堕落之主 II · Lords of the Fallen II"></a>
+  <img src="https://img.shields.io/badge/%E9%A2%84%E8%AE%A1%202027.04.29%20%E5%8F%91%E5%94%AE-454E58?style=flat-square" alt="预计 2027 年 4 月 29 日发售">
 </p>
 
 AutoArchivePlus 会根据[游戏信息库](AutoArchive/SteamTool/GamesSaveDirectory.json)尝试填写 Steam 游戏的路径。《黑神话：悟空》需要手动选择路径。其他游戏若未能自动填写，可点击「更新游戏信息库」或手动选择。
