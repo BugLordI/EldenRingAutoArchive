@@ -16,7 +16,7 @@ public sealed class ExecutableDetailsTests : IDisposable
     public ExecutableDetailsTests()
     {
         images = root.CreateSubdirectory("cache").FullName;
-        games = new GameServices(images);
+        games = new GameServices(images, new LudusaviManifest(root.FullName));
         exe = Path.Combine(root.CreateSubdirectory(@"游戏 A\bin\x64").FullName, "Play.exe");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "AutoArchiveNext.exe"), exe);
     }
@@ -40,10 +40,11 @@ public sealed class ExecutableDetailsTests : IDisposable
     [Fact]
     public void SteamInstallDirectoryWinsEvenWhenSelectedExeIsNotTheLauncher()
     {
+        string save = root.CreateSubdirectory(@"存档\当前进度").FullName;
         var app = new SteamAppInfo
         {
             Appid = "100", Name = "Steam 游戏", Installdir = Path.Combine(root.FullName, "游戏 A"),
-            ExecutablePath = Path.Combine(root.FullName, "游戏 A", "Starter.exe")
+            ExecutablePath = Path.Combine(root.FullName, "游戏 A", "Starter.exe"), ArchivePath = save
         };
         Picture(@"appcache\librarycache\100_library_600x900.png", 240, 360);
         Picture(@"appcache\librarycache\100\banner.png", 480, 200);
@@ -55,8 +56,40 @@ public sealed class ExecutableDetailsTests : IDisposable
         Assert.Equal("100", details.SteamId);
         Assert.Equal("Steam 游戏", details.Name);
         Assert.Equal(exe, details.Exe);
+        Assert.Equal(save, details.Save);
         Assert.Equal(new Size(240, 360), CachedSize(details.Cover));
         Assert.Equal(new Size(480, 200), CachedSize(details.Hero));
+    }
+
+    [Fact]
+    public async Task MissingLocalSaveUsesCachedManifestLocationsAndFilePatterns()
+    {
+        var app = new SteamAppInfo
+        {
+            Appid = "2358720", Name = "黑神话：悟空", Installdir = Path.Combine(root.FullName, "游戏 A"),
+            ArchivePath = Path.Combine(root.FullName, "不存在的存档")
+        };
+
+        var slots = Directory.CreateDirectory(Path.Combine(app.Installdir, "SaveGames"));
+        var history = Directory.CreateDirectory(Path.Combine(app.Installdir, "SaveGamesBackup"));
+        File.WriteAllText(Path.Combine(slots.FullName, "slot.sav"), "进度");
+        File.WriteAllText(Path.Combine(root.FullName, "Ludusavi.json"), """
+            {"Games":{"2358720":{
+              "Saves":["<base>/SaveGames/*.sav","<base>/SaveGamesBackup","<base>/Missing/*.sav"],
+              "Executables":["bin/x64/Play.exe"]
+            }}}
+            """);
+
+        var details = games.ResolveExe(exe, [app], root.FullName);
+        var match = await games.MatchManifestAsync(app);
+
+        Assert.Equal(app.Appid, details.SteamId);
+        Assert.Empty(details.Save);
+        Assert.Equal(exe, match.Exe);
+        Assert.Equal(2, match.Locations.Length);
+        var current = Assert.Single(match.Locations, x => x.Folder == slots.FullName);
+        Assert.Equal("*.sav", Assert.Single(current.Patterns!));
+        Assert.Null(Assert.Single(match.Locations, x => x.Folder == history.FullName).Patterns);
     }
 
     [Fact]
@@ -79,7 +112,8 @@ public sealed class ExecutableDetailsTests : IDisposable
         var app = new SteamAppInfo
         {
             Appid = "404", Name = "另一款游戏", Installdir = Path.Combine(root.FullName, "游戏"),
-            ExecutablePath = Path.Combine(root.FullName, "游戏", "Play.exe")
+            ExecutablePath = Path.Combine(root.FullName, "游戏", "Play.exe"),
+            ArchivePath = root.CreateSubdirectory("其他游戏存档").FullName
         };
         Picture(@"游戏 A\ARTWORK\poster.png", 200, 320);
         Picture(@"游戏 A\bin\x64\background.png", 480, 240);
@@ -90,6 +124,7 @@ public sealed class ExecutableDetailsTests : IDisposable
         var details = games.ResolveExe(exe, [app], root.FullName);
 
         Assert.Empty(details.SteamId);
+        Assert.Empty(details.Save);
         Assert.Equal("AutoArchive Next", details.Name);
         Assert.Equal(new Size(200, 320), CachedSize(details.Cover));
         Assert.Equal(new Size(480, 240), CachedSize(details.Hero));

@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Windows.Threading;
 using AutoArchiveNext.Core;
 using AutoArchiveNext.Games;
+using SteamTool;
 
 namespace AutoArchiveNext;
 
@@ -38,7 +39,9 @@ internal sealed class ArchiveSession
         this.applySettings = applySettings;
         this.maximized = maximized;
         store = new ArchiveStore(root);
-        Games = new GameServices(Path.Combine(root, "images"));
+        var plus = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AutoArchivePlus");
+        var cache = File.Exists(Path.Combine(plus, "Ludusavi.json")) ? plus : root;
+        Games = new GameServices(Path.Combine(root, "images"), new LudusaviManifest(cache));
         Settings = store.GetPreferences();
         games = store.GetGames();
         if (Current == null) Settings = Settings with { SelectedId = games.FirstOrDefault()?.Id };
@@ -137,6 +140,8 @@ internal sealed class ArchiveSession
                 return await Task.Run(() => Games.Resolve(data.GetProperty("steamId").GetString()!));
             case "resolveExe":
                 return await Task.Run(() => Games.ResolveExe(data.GetProperty("exe").GetString()!));
+            case "matchManifest":
+                return await Games.MatchManifestAsync(data.GetProperty("steamId").GetString()!);
             case "openFolder":
                 var game = FindGame(GameId());
                 var path = data.GetProperty("kind").GetString() switch

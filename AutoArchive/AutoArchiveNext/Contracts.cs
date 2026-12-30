@@ -17,5 +17,5 @@ public sealed record Preferences(string Theme = "light", string Key = "F9", bool
 
 public sealed record SteamEntry(string Id, string Name);
 public sealed record SaveChoice(string Folder, string[]? Patterns);
-public sealed record SteamDetails(string Name, string Exe, SaveChoice[] Locations, string Cover, string Hero);
-public sealed record ExecutableDetails(string Exe, string Name, string SteamId, string Cover, string Hero);
+public sealed record SteamPaths(string Exe, SaveChoice[] Locations);
+public sealed record ExecutableDetails(string Exe, string Name, string SteamId, string Cover, string Hero, string Save);

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchiveNext-1.0.1.0"><strong>下载 Next</strong></a>
+  <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchiveNext-1.0.2.0"><strong>下载 Next</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/BugLordI/EldenRingAutoArchive/releases/tag/AutoArchivePlus-2.1.0.0"><strong>下载 Plus</strong></a>
   &nbsp; · &nbsp;
@@ -20,7 +20,11 @@
 
 Next 提供深浅两种主题。打开「游戏库」→「添加游戏」，可以从 Steam 选择已安装的游戏，也可以手动添加。
 
-手动添加时，在「游戏程序」中选择游戏运行时的 `.exe` 文件。Next 优先匹配本机 Steam 游戏。没有匹配到时，依次使用程序的产品名、文件说明或文件名。封面和背景图分别从 Steam 缓存、游戏安装目录和程序图标中获取，缺图时使用内置插画。核对游戏名称，填写存档目录后点击「添加游戏」。
+手动添加时，在「游戏程序」中选择游戏运行时的 `.exe` 文件。Next 优先匹配本机 Steam 游戏。没有匹配到时，依次使用程序的产品名、文件说明或文件名。封面和背景图分别从 Steam 缓存、游戏安装目录和程序图标中获取，缺图时使用内置插画。
+
+从 Steam 选择游戏，或手动选择的程序匹配到 Steam 游戏后，Next 会先按本地规则查找存档。找不到目录时，再用 [Ludusavi Manifest](https://github.com/mtkennerly/ludusavi-manifest) 匹配。首次查询时如无缓存，Next 会从 GitHub 下载清单，之后可离线使用。
+
+核对「存档目录」和下方的备份范围。找到多个位置时，可在「存档目录」右侧切换。没有找到存档时，请先在游戏中保存一次再重新选择程序，或手动指定目录。手动指定目录会备份整个目录及其子目录。确认后点击「添加游戏」。
 
 选中游戏后，点击「立即备份」或按 <kbd>F9</kbd> 保存进度。开启「定时备份」后，倒计时针对当前选中的游戏。
 

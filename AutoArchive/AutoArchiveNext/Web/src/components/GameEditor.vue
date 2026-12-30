@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, shallowRef } from 'vue'
-import { invoke, type Game, type SaveChoice, type SteamEntry } from '../bridge'
+import { invoke, type ExeDetails, type Game, type SaveChoice, type SteamEntry } from '../bridge'
 import { dialogError, dismiss, execute, game, job, open, report, shelf, tell } from '../archive'
 import GameImage from './GameImage.vue'
 import ToolButton from './ToolButton.vue'
@@ -41,6 +41,8 @@ const resolving = ref(false)
 const saving = ref(false)
 const choices = shallowRef<SaveChoice[]>([])
 const chosen = ref(-1)
+const saveHint = ref('')
+const showLocations = computed(() => choices.value.length > 1 || (choices.value.length === 1 && chosen.value < 0))
 const installed = computed(() => steam.value?.filter(item =>
   item.name.toLocaleLowerCase().includes(filter.value.trim().toLocaleLowerCase())
 ))
@@ -63,20 +65,48 @@ function chooseFolder() {
   form.patterns = choice.patterns
 }
 
+function resetLocations() {
+  if (chosen.value >= 0) form.save = ''
+  choices.value = []
+  saveHint.value = ''
+  manualFolder()
+}
+
+function offerLocations(locations: SaveChoice[]) {
+  choices.value = locations
+  if (locations.length && !form.save.trim()) {
+    chosen.value = 0
+    chooseFolder()
+  }
+}
+
+async function matchPaths({ steamId, save, exe }: ExeDetails) {
+  if (!steamId) return
+  if (save) offerLocations([{ folder: save, patterns: null }])
+  if (exe && save) return
+
+  saveHint.value = '正在查找存档，首次使用时会从 GitHub 下载 Ludusavi 清单。'
+  try {
+    const match = await invoke('matchManifest', { steamId })
+    if (steamId !== form.steamId) return
+    if (!form.exe) form.exe = match.exe
+    if (!save) offerLocations(match.locations)
+    saveHint.value = choices.value.length ? '' : '未找到存档。请先在游戏中保存一次，再重新选择游戏，或手动指定目录。'
+  } catch {
+    if (steamId === form.steamId) saveHint.value = '无法读取 Ludusavi 清单，请手动指定存档目录。'
+  }
+}
+
 async function resolveSteam() {
   dialogError.value = ''
   resolving.value = true
   try {
     const details = await invoke('resolveSteam',{ steamId: steamId.value })
-    Object.assign(form, {
-      name: details.name, exe: details.exe, steamId: steamId.value,
-      cover: details.cover, hero: details.hero, save: '', patterns: null
-    })
-    choices.value = details.locations
-    chosen.value = choices.value.length ? 0 : -1
-    if (choices.value.length) chooseFolder()
+    resetLocations()
+    Object.assign(form, { ...details, save: '' })
     steamImported.value = true
     importing.value = false
+    void matchPaths(details)
   } catch (error) {
     report(error)
   } finally {
@@ -88,6 +118,7 @@ async function resolveExe() {
   if (!manualAdd.value) return
   dialogError.value = ''
   recognized.value = ''
+  resetLocations()
   form.exe = form.exe.trim().replace(/^"(.+)"$/, '$1')
   form.steamId = ''
   form.hero = ''
@@ -103,6 +134,7 @@ async function resolveExe() {
     if (!custom.name) form.name = details.name
     if (!custom.cover) form.cover = details.cover
     recognized.value = details.name
+    void matchPaths(details)
   } catch (error) {
     report(error)
   } finally {
@@ -179,18 +211,20 @@ async function save() {
             <option disabled value="">{{ installed?.length ? '选择游戏' : '没有匹配的游戏' }}</option>
             <option v-for="item in installed" :key="item.id" :value="item.id">{{ item.name }}</option>
           </select>
-          <small v-if="resolving" role="status">正在匹配游戏程序和存档目录…</small>
+          <small v-if="resolving" role="status">正在读取游戏信息…</small>
         </template>
       </div>
-      <label v-if="choices.length" class="field" for="locations">匹配到的存档位置
-        <select id="locations" v-model.number="chosen" class="value" @change="chooseFolder">
-          <option :value="-1" disabled>手动指定目录</option>
-          <option v-for="(location,i) in choices" :key="i" :value="i">{{ location.folder }}{{ location.patterns?.length ? ' · ' + location.patterns.join('，') : '' }}</option>
-        </select>
-      </label>
-      <p v-else-if="steamImported && !form.save" class="text missing-folder">未匹配到存档位置。请先在游戏中保存一次，或手动选择存档目录。</p>
       <div v-for="field in fields" :key="field.key" class="field path-field">
-        <label :for="'g-' + field.key">{{ field.title }}</label>
+        <div class="spread">
+          <label :for="'g-' + field.key">{{ field.title }}</label>
+          <select v-if="field.key === 'save' && showLocations" id="locations" v-model.number="chosen"
+                  aria-label="匹配到的存档位置" :title="choices[chosen]?.folder" @change="chooseFolder">
+            <option :value="-1" disabled>手动指定目录</option>
+            <option v-for="(location,i) in choices" :key="i" :value="i" :title="location.folder">
+              {{ i + 1 }} / {{ choices.length }} · {{ location.folder.split('\\').slice(-2).join('\\') }}
+            </option>
+          </select>
+        </div>
         <div class="row">
           <input :id="'g-' + field.key" v-model="form[field.key]" class="value fill" autocomplete="off" :title="form[field.key]"
                  :required="field.key === 'save'" :placeholder="field.hint" :aria-describedby="'hint-' + field.key"
@@ -202,10 +236,13 @@ async function save() {
                       :disabled="form[field.key] !== original[field.key]"
                       @click="execute(invoke('openFolder',{gameId:form.id,kind:field.key}))" />
         </div>
-        <small v-if="field.key === 'save'" id="hint-save" class="muted wrap">备份范围 · {{ form.patterns?.length ? form.patterns.join('，') : '整个存档目录和子目录' }}</small>
+        <small v-if="field.key === 'save'" id="hint-save" class="muted wrap" role="status">
+          <template v-if="!form.save && saveHint">{{ saveHint }}</template>
+          <template v-else>{{ chosen >= 0 ? '已匹配存档目录 · ' : '' }}备份范围 · {{ form.patterns?.length ? form.patterns.join('，') : '整个存档目录和子目录' }}</template>
+        </small>
         <small v-else-if="field.key === 'path'" id="hint-path" class="muted">请将备份保存在存档目录之外。</small>
         <small v-else-if="manualAdd" id="hint-exe" role="status" class="cut" :class="{good: recognized}" :title="recognized">
-          {{ recognizing ? '正在识别游戏信息…' : recognized ? '已识别 · ' + recognized : '选择程序后自动识别游戏名称、封面和背景图。' }}
+          {{ recognizing ? '正在识别游戏信息…' : recognized ? '已识别 · ' + recognized : '选择程序后自动识别游戏信息，并为 Steam 游戏查找存档。' }}
         </small>
         <small v-else id="hint-exe" class="muted">用于识别运行状态和截取游戏画面。请核对实际游戏进程。</small>
       </div>

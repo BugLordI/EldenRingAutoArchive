@@ -47,7 +47,7 @@ public sealed partial class GameServices
             if (cover == "") cover = icon;
             if (hero == "") hero = icon;
         }
-        return new ExecutableDetails(exe, app?.Name ?? ExecutableName(exe), app?.Appid ?? "", cover, hero);
+        return new ExecutableDetails(exe, app?.Name ?? ExecutableName(exe), app?.Appid ?? "", cover, hero, LocalSave(app));
     }
 
     private static SteamAppInfo? FindSteamGame(string exe, IEnumerable<SteamAppInfo> apps)

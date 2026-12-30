@@ -9,7 +9,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Product>AutoArchive Next</Product>
-    <Version>1.0.1.0</Version>
+    <Version>1.0.2.0</Version>
     <Authors>BugLordI</Authors>
     <Company>BugLordI</Company>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

@@ -23,7 +23,7 @@ dialog .game-head{display:flex;gap:1.25rem;margin-bottom:1.2rem}
 .steam-import{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;padding:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);margin-bottom:1rem;font-size:.93rem}
 .steam-import .value{background:var(--surface);flex:1 1 11rem}
 .steam-import .text{margin-top:0}
-.missing-folder{margin-bottom:1rem}
+#locations{max-width:75%;height:1.8rem;padding-inline:.5rem;border-radius:var(--r);background:var(--wash);color:var(--accent);font-size:.92rem}
 .path-field small{margin-top:.1rem}
 .path-field .btn{min-height:2.66rem}
 .path-field .value{height:2.66rem}
